@@ -552,3 +552,74 @@ rechaza la conexión	refuses the connection	refuse la connexion
 ¿Llego a un servidor? DNS, TCP, TLS y HTTP paso a paso (Ctrl+3)	Can I reach a server? DNS, TCP, TLS and HTTP step by step (Ctrl+3)	Puis-je joindre un serveur ? DNS, TCP, TLS et HTTP pas à pas (Ctrl+3)
 ¿Terminar el proceso?	End the process?	Terminer le processus ?
 DNS: {h} → 1 dirección	DNS: {h} → 1 address	DNS : {h} → 1 adresse
+ (versión {v})	 (version {v})	 (version {v})
+(versión desconocida)	(unknown version)	(version inconnue)
+Agregar	Add	Ajouter
+Almacén del certificado	Certificate keystore	Magasin du certificat
+Aplicaciones	Applications	Applications
+Aplicaciones · {n} · servicios web: {s}	Applications · {n} · web services: {s}	Applications · {n} · services web : {s}
+Avisos	Warnings	Avertissements
+Axis2 sin servicios en WEB-INF/services	Axis2 without services in WEB-INF/services	Axis2 sans services dans WEB-INF/services
+Busca los Tomcat del equipo, lee su configuración y hace el inventario de aplicaciones y servicios web (Ctrl+4)	Finds the Tomcats on this computer, reads their configuration and lists their applications and web services (Ctrl+4)	Trouve les Tomcat de l’ordinateur, lit leur configuration et fait l’inventaire des applications et services web (Ctrl+4)
+Buscando y leyendo configuración…	Searching and reading configuration…	Recherche et lecture de la configuration…
+Buscar otra vez (F5)	Search again (F5)	Chercher à nouveau (F5)
+Carpeta	Folder	Dossier
+Conectores	Connectors	Connecteurs
+Copiar informe	Copy report	Copier le rapport
+Definido en server.xml (no recomendado: hay que reiniciar Tomcat para cambiarlo)	Defined in server.xml (not recommended: Tomcat must be restarted to change it)	Défini dans server.xml (déconseillé : il faut redémarrer Tomcat pour le modifier)
+Descriptor: {f}	Descriptor: {f}	Descripteur : {f}
+Detalle	Details	Détails
+Diagnóstico de Tomcat	Tomcat diagnostics	Diagnostic Tomcat
+El WAR es más nuevo que su carpeta desplegada: puede que no se haya redesplegado	The WAR is newer than its deployed folder: it may not have been redeployed	Le WAR est plus récent que son dossier déployé : il n’a peut-être pas été redéployé
+Esa carpeta no tiene conf/server.xml	That folder has no conf/server.xml	Ce dossier n’a pas de conf/server.xml
+Escuchando	Listening	En écoute
+Hay un conector AJP: si no lo usa un Apache/IIS delante, mejor desactivarlo (CVE-2020-1938 «Ghostcat»).	There is an AJP connector: unless an Apache/IIS in front uses it, better disable it (CVE-2020-1938 «Ghostcat»).	Il y a un connecteur AJP : si aucun Apache/IIS en amont ne l’utilise, mieux vaut le désactiver (CVE-2020-1938 « Ghostcat »).
+Informe completo en Markdown (sin contraseñas), para un ticket o la documentación	Full report in Markdown (no passwords), for a ticket or documentation	Rapport complet en Markdown (sans mots de passe), pour un ticket ou la documentation
+Las contraseñas no se muestran ni se copian.	Passwords are neither shown nor copied.	Les mots de passe ne sont ni affichés ni copiés.
+Modificado	Modified	Modifié
+Nada escucha en este puerto: Tomcat está parado o el conector no arrancó (mira logs/catalina.out)	Nothing listens on this port: Tomcat is stopped or the connector did not start (see logs/catalina.out)	Rien n’écoute sur ce port : Tomcat est arrêté ou le connecteur n’a pas démarré (voir logs/catalina.out)
+No hay aplicaciones en appBase.	There are no applications in appBase.	Aucune application dans appBase.
+No se encontró ningún Tomcat: ni en marcha ni en las carpetas habituales. Escribe su carpeta a la izquierda.	No Tomcat found: neither running nor in the usual folders. Type its folder on the left.	Aucun Tomcat trouvé : ni en cours d’exécution ni dans les dossiers habituels. Saisissez son dossier à gauche.
+Nombre	Name	Nom
+Operaciones: las de la clase (no están en el descriptor)	Operations: those of the class (not listed in the descriptor)	Opérations : celles de la classe (absentes du descripteur)
+Origen	Origin	Origine
+Protocolo	Protocol	Protocole
+Puerto de apagado: {p}	Shutdown port: {p}	Port d’arrêt : {p}
+SERVICIOS WEB	WEB SERVICES	SERVICES WEB
+SERVLETS	SERVLETS	SERVLETS
+Servicios web	Web services	Services web
+TOMCAT EN ESTE EQUIPO	TOMCAT ON THIS COMPUTER	TOMCAT SUR CET ORDINATEUR
+Tamaño	Size	Taille
+Tecnologías	Technologies	Technologies
+Usuarios de tomcat-users.xml	Users in tomcat-users.xml	Utilisateurs de tomcat-users.xml
+Versión	Version	Version
+WAR sin desplegar (Tomcat parado o falló el despliegue: mira logs/catalina.out)	WAR not deployed (Tomcat stopped or deployment failed: see logs/catalina.out)	WAR non déployé (Tomcat arrêté ou échec du déploiement : voir logs/catalina.out)
+WEB-INF/web.xml no es XML válido	WEB-INF/web.xml is not valid XML	WEB-INF/web.xml n’est pas du XML valide
+carpeta	folder	dossier
+descriptor de contexto	context descriptor	descripteur de contexte
+el descriptor apunta a {d}, que no existe	the descriptor points to {d}, which does not exist	le descripteur pointe vers {d}, qui n’existe pas
+en marcha (PID {p})	running (PID {p})	en cours (PID {p})
+en marcha · PID {pid}	running · PID {pid}	en cours · PID {pid}
+no	no	non
+no escucha	not listening	n’écoute pas
+no se pudo leer appBase {d} del host {h}	could not read appBase {d} of host {h}	impossible de lire l’appBase {d} de l’hôte {h}
+no se pudo leer el WAR: {e}	could not read the WAR: {e}	impossible de lire le WAR : {e}
+no se pudo leer {f}: {e}	could not read {f}: {e}	impossible de lire {f} : {e}
+operaciones	operations	opérations
+parado	stopped	arrêté
+server.xml no es XML válido: {e}	server.xml is not valid XML: {e}	server.xml n’est pas du XML valide : {e}
+server.xml no tiene ningún <Connector>	server.xml has no <Connector>	server.xml n’a aucun <Connector>
+services.list nombra {l}, que no está	services.list names {l}, which is missing	services.list cite {l}, qui est absent
+sin proceso en marcha encontrado	no running process found	aucun processus en cours trouvé
+sí	yes	oui
+tomcat-users.xml tiene usuarios con acceso al Manager: revisa que sus contraseñas no sean las de ejemplo.	tomcat-users.xml has users with Manager access: check their passwords are not the sample ones.	tomcat-users.xml contient des utilisateurs avec accès au Manager : vérifiez que leurs mots de passe ne sont pas ceux d’exemple.
+{n} bibliotecas	{n} libraries	{n} bibliothèques
+{n} servicios	{n} services	{n} services
+{s}: sin META-INF/services.xml	{s}: no META-INF/services.xml	{s} : pas de META-INF/services.xml
+¿No aparece? Escribe su carpeta (la que tiene conf/server.xml):	Not listed? Type its folder (the one with conf/server.xml):	Il n’apparaît pas ? Saisissez son dossier (celui qui contient conf/server.xml) :
+Este Tomcat escucha en el puerto	This Tomcat listens on the port	Ce Tomcat écoute sur le port
+ocupado por {n}	taken by {n}	occupé par {n}
+Otro proceso usa este puerto: este Tomcat no podrá arrancar el conector («Address already in use»)	Another process uses this port: this Tomcat will not be able to start the connector («Address already in use»)	Un autre processus utilise ce port : ce Tomcat ne pourra pas démarrer le connecteur (« Address already in use »)
+El puerto {p} lo ocupa {n}: este Tomcat no podrá usarlo.	Port {p} is taken by {n}: this Tomcat will not be able to use it.	Le port {p} est occupé par {n} : ce Tomcat ne pourra pas l’utiliser.
+1 servicio	1 service	1 service
+otro proceso (de otro usuario o del sistema)	another process (of another user or the system)	un autre processus (d’un autre utilisateur ou du système)

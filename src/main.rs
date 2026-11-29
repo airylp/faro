@@ -11,6 +11,7 @@ mod probe;
 mod procs;
 mod sockets;
 mod store;
+mod tomcat;
 mod update;
 
 /// Identidad de faro para los módulos comunes (logotipo, «Acerca de»…).

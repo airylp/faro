@@ -35,6 +35,12 @@ Para compilarlo con lo último de `main`: `… | sh -s -- compilar`.
   dirección, hace el saludo TLS, revisa el certificado (vigencia, nombre, intermedios, si el sistema
   confía en él) y, si es web, pide la cabecera HTTP. Cada fallo con su explicación (puerto cerrado,
   cortafuegos, falta la VPN, CA interna…) y **Copiar el informe** para un ticket.
+- **Tomcat**: encuentra las instalaciones (en marcha, por CATALINA_HOME/BASE o en las carpetas
+  habituales; también se puede escribir la carpeta), lee `server.xml`, los descriptores de contexto y
+  `tomcat-users.xml` (sin contraseñas), y hace el inventario de aplicaciones: WAR y carpetas, ruta de
+  cada contexto, servlets, tecnologías (Axis2, Axis 1, CXF, JAX-WS, Spring, Jersey…) y los servicios
+  web con sus operaciones y la URL del WSDL. Avisa de WAR sin desplegar, puertos ocupados por otro
+  proceso, conectores AJP y descriptores rotos. **Copiar informe** lo deja en Markdown.
 - Se actualiza sola cada 3 segundos («En vivo»). Sin permisos de administrador no se sabe el proceso
   de los puertos de otros usuarios: abre faro como administrador para verlos.
 

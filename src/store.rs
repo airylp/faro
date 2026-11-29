@@ -36,6 +36,9 @@ pub struct Session {
     /// Destinos probados hace poco (el primero, el último).
     #[serde(rename = "destinos", default, skip_serializing_if = "Vec::is_empty")]
     pub targets: Vec<String>,
+    /// Carpetas de Tomcat añadidas a mano (las que no se encuentran solas).
+    #[serde(rename = "tomcats", default, skip_serializing_if = "Vec::is_empty")]
+    pub tomcats: Vec<PathBuf>,
 }
 
 impl Session {

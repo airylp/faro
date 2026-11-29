@@ -11,6 +11,7 @@ use crate::store::{self, Session};
 use eframe::egui::*;
 use std::collections::HashMap;
 use std::net::IpAddr;
+use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -24,6 +25,18 @@ enum View {
     Ports,
     Conns,
     Probe,
+    Tomcat,
+}
+
+/// Estado de la pestaña Tomcat.
+#[derive(Default)]
+struct TomcatTab {
+    /// Instalaciones con su informe (en el orden en que se encontraron).
+    list: Vec<(crate::tomcat::Found, crate::tomcat::Report)>,
+    picked: usize,
+    job: Option<Receiver<Vec<(crate::tomcat::Found, crate::tomcat::Report)>>>,
+    searched: bool,
+    input: String,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -71,6 +84,7 @@ pub struct App {
     probe: Option<Arc<Probe>>,
     focus_target: bool,
     dialog: Option<Dialog>,
+    tomcat: TomcatTab,
     screenshot: Option<String>,
     frames: u32,
     show_about: bool,
@@ -119,6 +133,7 @@ impl App {
             probe: None,
             focus_target: false,
             dialog: None,
+            tomcat: TomcatTab::default(),
             screenshot,
             frames: 0,
             show_about: false,
@@ -167,7 +182,7 @@ impl App {
                 self.loading = None;
                 self.loaded_at = Some(Instant::now());
             }
-        let live = self.session.auto_refresh.unwrap_or(true) && self.view != View::Probe;
+        let live = self.session.auto_refresh.unwrap_or(true) && matches!(self.view, View::Ports | View::Conns);
         if live && self.loading.is_none() && self.loaded_at.is_some_and(|t| t.elapsed() >= EVERY) && self.screenshot.is_none() {
             self.refresh(ctx);
         }
@@ -331,13 +346,14 @@ impl App {
                 (View::Ports, Icon::Target, tf!("Puertos {n}", n = n_ports), t!("Lo que escucha en este equipo y qué proceso lo abrió (Ctrl+1)")),
                 (View::Conns, Icon::Globe, tf!("Conexiones {n}", n = n_conns), t!("Conexiones abiertas de este equipo con otros (Ctrl+2)")),
                 (View::Probe, Icon::Send, t!("Probar conexión").to_string(), t!("¿Llego a un servidor? DNS, TCP, TLS y HTTP paso a paso (Ctrl+3)")),
+                (View::Tomcat, Icon::Cup, "Tomcat".to_string(), t!("Busca los Tomcat del equipo, lee su configuración y hace el inventario de aplicaciones y servicios web (Ctrl+4)")),
             ] {
                 if ui.add(IconButton::new(icon, Tone::Tool).label(label).selected(self.view == v)).on_hover_text(tip).clicked() {
                     self.view = v;
                 }
             }
             ui.separator();
-            if self.view != View::Probe {
+            if matches!(self.view, View::Ports | View::Conns) {
                 let busy = self.loading.is_some();
                 if ui.add_enabled(!busy, IconButton::new(Icon::Reload, Tone::Neutral).label(t!("Actualizar"))).on_hover_text(t!("Volver a leer puertos y procesos (F5)")).clicked() {
                     self.refresh(&ctx);
@@ -366,7 +382,7 @@ impl App {
                         }
                     }
                 }
-                if self.view != View::Probe {
+                if matches!(self.view, View::Ports | View::Conns) {
                     let r = ui.add(TextEdit::singleline(&mut self.filter).hint_text(t!("Filtrar: puerto, proceso, dirección…")).desired_width(220.0));
                     if self.focus_filter {
                         r.request_focus();
@@ -788,6 +804,342 @@ impl App {
         });
     }
 
+    // ------------------------------------------------------------ tomcat
+
+    /// Busca las instalaciones y lee sus informes en un hilo.
+    fn tomcat_search(&mut self, ctx: &Context) {
+        if self.tomcat.job.is_some() {
+            return;
+        }
+        self.tomcat.searched = true;
+        let procs: Vec<(u32, String)> = self.by_pid.values().map(|p| (p.pid, p.cmd.clone())).collect();
+        let extra = self.session.tomcats.clone();
+        let (tx, rx) = channel();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let found = crate::tomcat::find(&procs, &extra);
+            let list = found.into_iter().map(|f| {
+                let r = crate::tomcat::report(&f);
+                (f, r)
+            });
+            let _ = tx.send(list.collect());
+            ctx.request_repaint();
+        });
+        self.tomcat.job = Some(rx);
+    }
+
+    fn tomcat_poll(&mut self, ctx: &Context) {
+        // Primera vez que se abre la pestaña (con la lista de procesos ya leída).
+        if self.view == View::Tomcat && !self.tomcat.searched && self.loaded_at.is_some() {
+            self.tomcat_search(ctx);
+        }
+        if let Some(rx) = &self.tomcat.job {
+            if let Ok(list) = rx.try_recv() {
+                self.tomcat.list = list;
+                self.tomcat.picked = self.tomcat.picked.min(self.tomcat.list.len().saturating_sub(1));
+                self.tomcat.job = None;
+            }
+        }
+    }
+
+    fn tomcat_list(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let p = Paleta::de(ui);
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(t!("TOMCAT EN ESTE EQUIPO")).size(11.0).strong().color(p.apagado));
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.add_enabled(self.tomcat.job.is_none(), IconButton::new(Icon::Reload, Tone::Neutral).small()).on_hover_text(t!("Buscar otra vez (F5)")).clicked() {
+                    self.tomcat_search(&ctx);
+                }
+            });
+        });
+        ui.add_space(4.0);
+        if self.tomcat.job.is_some() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.weak(t!("Buscando y leyendo configuración…"));
+            });
+        }
+        let mut pick = None;
+        for (i, (f, r)) in self.tomcat.list.iter().enumerate() {
+            let name = f.base.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| f.base.display().to_string());
+            let w = ui.available_width();
+            let (rect, resp) = ui.allocate_exact_size(vec2(w, 50.0), Sense::click());
+            row_bg(ui, rect, i == self.tomcat.picked, resp.hovered());
+            let painter = ui.painter_at(rect);
+            painter.text(rect.min + vec2(12.0, 8.0), Align2::LEFT_TOP, &name, FontId::proportional(13.5), p.texto);
+            let sub = format!("Tomcat {} · {} apps", r.version.as_deref().unwrap_or("?"), r.apps.len());
+            painter.text(rect.min + vec2(12.0, 28.0), Align2::LEFT_TOP, sub, FontId::proportional(11.0), p.apagado);
+            let (st, color) = match f.pid {
+                Some(pid) => (tf!("PID {pid}", pid = pid), crate::estilo::color_tipo(ui, Tipo::Exito)),
+                None => (t!("parado").to_string(), p.apagado),
+            };
+            let g = painter.layout_no_wrap(st, FontId::proportional(10.5), color);
+            let pr = Rect::from_min_size(pos2(rect.right() - g.size().x - 22.0, rect.top() + 8.0), vec2(g.size().x + 12.0, 17.0));
+            painter.rect_filled(pr, 8.0, color.gamma_multiply(0.15));
+            painter.galley(pos2(pr.left() + 6.0, pr.center().y - g.size().y / 2.0), g, color);
+            if resp.on_hover_text(f.base.display().to_string()).clicked() {
+                pick = Some(i);
+            }
+        }
+        if let Some(i) = pick {
+            self.tomcat.picked = i;
+        }
+        ui.add_space(12.0);
+        ui.label(RichText::new(t!("¿No aparece? Escribe su carpeta (la que tiene conf/server.xml):")).small().color(p.apagado));
+        ui.horizontal(|ui| {
+            let r = ui.add(TextEdit::singleline(&mut self.tomcat.input).hint_text("/opt/tomcat").desired_width(ui.available_width() - 80.0));
+            let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+            if ui.button(t!("Agregar")).clicked() || enter {
+                let path = PathBuf::from(self.tomcat.input.trim());
+                if path.join("conf/server.xml").is_file() {
+                    if !self.session.tomcats.contains(&path) {
+                        self.session.tomcats.push(path);
+                        self.session_dirty = true;
+                    }
+                    self.tomcat.input.clear();
+                    self.tomcat_search(&ctx);
+                } else {
+                    self.avisos.error(t!("Esa carpeta no tiene conf/server.xml"));
+                }
+            }
+        });
+    }
+
+    fn tomcat_view(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        let p = Paleta::de(ui);
+        let Some((f, r)) = self.tomcat.list.get(self.tomcat.picked).cloned() else {
+            ui.add_space(20.0);
+            if self.tomcat.searched && self.tomcat.job.is_none() {
+                crate::estilo::alerta(ui, Tipo::Info, t!("No se encontró ningún Tomcat: ni en marcha ni en las carpetas habituales. Escribe su carpeta a la izquierda."));
+            }
+            return;
+        };
+        // Quién escucha en cada puerto de los conectores: este Tomcat, otro proceso o nadie.
+        let owner = |port: u16| -> Option<Option<u32>> { self.socks.iter().find(|s| s.state == State::Listen && s.proto == Proto::Tcp && s.port == port).map(|s| s.pid) };
+        let ours = |port: u16| match (owner(port), f.pid) {
+            (Some(Some(pid)), Some(t)) => pid == t,
+            (Some(None), Some(_)) => true, // proceso de otro usuario: lo más probable es que sea él
+            _ => false,
+        };
+        let listen: std::collections::HashSet<u16> = r.connectors.iter().map(|c| c.port).filter(|&p| ours(p)).collect();
+        let busy: Vec<(u16, String)> = r.connectors.iter().filter(|c| !listen.contains(&c.port)).filter_map(|c| owner(c.port).map(|pid| (c.port, if pid.is_some() { self.proc_name(pid) } else { t!("otro proceso (de otro usuario o del sistema)").into() }))).collect();
+        let mut probe: Option<String> = None;
+        ScrollArea::vertical().id_salt("tomcat_informe").auto_shrink([false, false]).show(ui, |ui| {
+            ui.add_space(12.0);
+            // Cabecera.
+            ui.horizontal(|ui| {
+                ui.label(RichText::new(format!("Tomcat {}", r.version.as_deref().unwrap_or("?"))).size(20.0).strong().color(p.texto));
+                match f.pid {
+                    Some(pid) => crate::estilo::insignia(ui, &tf!("en marcha · PID {pid}", pid = pid), crate::estilo::color_tipo(ui, Tipo::Exito)),
+                    None => crate::estilo::insignia(ui, t!("parado"), p.apagado),
+                };
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui.add(IconButton::new(Icon::Copy, Tone::Neutral).label(t!("Copiar informe"))).on_hover_text(t!("Informe completo en Markdown (sin contraseñas), para un ticket o la documentación")).clicked() {
+                        let md = crate::tomcat::markdown(&r, &|port| listen.contains(&port));
+                        ctx.copy_text(md);
+                        self.avisos.info(t!("Informe copiado"));
+                    }
+                    if ui.button(t!("Abrir carpeta")).clicked() {
+                        crate::estilo::abrir(&r.base.display().to_string());
+                    }
+                });
+            });
+            ui.label(RichText::new(format!("CATALINA_BASE  {}", r.base.display())).monospace().size(11.5).color(p.apagado));
+            if r.home != r.base {
+                ui.label(RichText::new(format!("CATALINA_HOME  {}", r.home.display())).monospace().size(11.5).color(p.apagado));
+            }
+            ui.add_space(8.0);
+            for (port, name) in &busy {
+                crate::estilo::alerta(ui, Tipo::Error, &tf!("El puerto {p} lo ocupa {n}: este Tomcat no podrá usarlo.", p = port, n = name));
+                ui.add_space(4.0);
+            }
+            for w in &r.warnings {
+                crate::estilo::alerta(ui, Tipo::Aviso, w);
+                ui.add_space(4.0);
+            }
+            ui.add_space(4.0);
+            // Conectores.
+            crate::estilo::tarjeta(ui, t!("Conectores"), |ui| {
+                Grid::new("conectores").num_columns(5).spacing([18.0, 8.0]).show(ui, |ui| {
+                    for c in &r.connectors {
+                        ui.label(RichText::new(c.port.to_string()).monospace().size(15.0).strong().color(p.texto));
+                        ui.label(RichText::new(&c.protocol).color(p.apagado));
+                        ui.horizontal(|ui| {
+                            if c.tls {
+                                crate::estilo::insignia(ui, "TLS", crate::estilo::color_tipo(ui, Tipo::Info));
+                            }
+                            if c.is_ajp() {
+                                crate::estilo::insignia(ui, "AJP", crate::estilo::color_tipo(ui, Tipo::Aviso));
+                            }
+                        });
+                        let on = listen.contains(&c.port);
+                        let other = busy.iter().find(|(p, _)| *p == c.port).map(|(_, n)| n.clone());
+                        let (txt, tipo, tip) = if on {
+                            (t!("escuchando").to_string(), Tipo::Exito, t!("Este Tomcat escucha en el puerto").to_string())
+                        } else if let Some(n) = other {
+                            (tf!("ocupado por {n}", n = n), Tipo::Error, t!("Otro proceso usa este puerto: este Tomcat no podrá arrancar el conector («Address already in use»)").to_string())
+                        } else {
+                            (t!("no escucha").to_string(), if f.pid.is_some() { Tipo::Error } else { Tipo::Info }, t!("Nada escucha en este puerto: Tomcat está parado o el conector no arrancó (mira logs/catalina.out)").to_string())
+                        };
+                        ui.label(RichText::new(txt).color(crate::estilo::color_tipo(ui, tipo))).on_hover_text(tip);
+                        ui.horizontal(|ui| {
+                            if !c.is_ajp() && ui.small_button(t!("Probar")).clicked() {
+                                probe = Some(format!("{}/", crate::tomcat::base_url(c, "localhost")));
+                            }
+                            if let Some(k) = &c.keystore {
+                                ui.label(RichText::new(k).small().color(p.apagado)).on_hover_text(t!("Almacén del certificado"));
+                            }
+                        });
+                        ui.end_row();
+                    }
+                });
+                if let Some(sp) = r.shutdown_port {
+                    ui.label(RichText::new(tf!("Puerto de apagado: {p}", p = sp)).small().color(p.apagado));
+                }
+            });
+            ui.add_space(10.0);
+            // Aplicaciones.
+            let n_services: usize = r.apps.iter().map(|a| a.services.len()).sum();
+            let http = r.connectors.iter().find(|c| !c.is_ajp() && !c.tls).or_else(|| r.connectors.iter().find(|c| !c.is_ajp())).cloned();
+            crate::estilo::tarjeta(ui, &tf!("Aplicaciones · {n} · servicios web: {s}", n = r.apps.len(), s = n_services), |ui| {
+                if r.apps.is_empty() {
+                    ui.weak(t!("No hay aplicaciones en appBase."));
+                }
+                for h in &r.hosts {
+                    if r.hosts.len() > 1 {
+                        ui.label(RichText::new(&h.name).strong());
+                    }
+                    ui.label(RichText::new(format!("appBase {}", h.app_base.display())).small().color(p.apagado));
+                }
+                ui.add_space(4.0);
+                for a in &r.apps {
+                    let mut head = format!("{}   ·   {}", a.path, crate::tomcat::kind_name(a.kind));
+                    if !a.frameworks.is_empty() {
+                        head += &format!("   ·   {}", a.frameworks.join(", "));
+                    }
+                    if !a.services.is_empty() {
+                        head += &format!("   ·   {}", if a.services.len() == 1 { t!("1 servicio").to_string() } else { tf!("{n} servicios", n = a.services.len()) });
+                    }
+                    if a.notes.iter().any(|n| n.0) {
+                        head += "   ⚠";
+                    }
+                    CollapsingHeader::new(RichText::new(head).monospace().size(12.5)).id_salt(("app", &a.host, &a.path, a.kind as u8)).default_open(std::env::var("FARO_TOMCAT_ABRIR").is_ok_and(|v| v == a.path)).show(ui, |ui| {
+                        Grid::new(("app_datos", &a.path)).num_columns(2).spacing([14.0, 4.0]).show(ui, |ui| {
+                            let fila = |ui: &mut Ui, k: &str, v: String| {
+                                ui.label(RichText::new(k).color(p.apagado));
+                                ui.add(Label::new(v).wrap().selectable(true));
+                                ui.end_row();
+                            };
+                            if let Some(n) = &a.display_name {
+                                fila(ui, t!("Nombre"), n.clone());
+                            }
+                            if let Some(v) = &a.version {
+                                fila(ui, t!("Versión"), v.clone());
+                            }
+                            if let Some(w) = &a.war {
+                                fila(ui, "WAR", w.display().to_string());
+                            }
+                            if let Some(d) = &a.dir {
+                                fila(ui, t!("Carpeta"), d.display().to_string());
+                            }
+                            if let Some(d) = &a.doc_base {
+                                fila(ui, "docBase", d.clone());
+                            }
+                            fila(ui, t!("Tamaño"), format!("{} · {}", crate::tomcat::human(a.size), tf!("{n} bibliotecas", n = a.libs)));
+                            if let Some(m) = a.modified {
+                                fila(ui, t!("Modificado"), crate::tomcat::date(m));
+                            }
+                        });
+                        if let Some(c) = &http {
+                            let url = format!("{}{}", crate::tomcat::base_url(c, &a.host), if a.path == "/" { "/".to_string() } else { format!("{}/", a.path) });
+                            ui.horizontal(|ui| {
+                                ui.label(RichText::new(&url).monospace().size(11.5));
+                                if ui.small_button(t!("Probar")).clicked() {
+                                    probe = Some(url.clone());
+                                }
+                            });
+                        }
+                        for (warn, n) in &a.notes {
+                            crate::estilo::alerta(ui, if *warn { Tipo::Aviso } else { Tipo::Info }, n);
+                        }
+                        if !a.servlets.is_empty() {
+                            ui.add_space(4.0);
+                            ui.label(RichText::new(t!("SERVLETS")).size(10.5).strong().color(p.apagado));
+                            Grid::new(("servlets", &a.path)).num_columns(3).spacing([14.0, 3.0]).show(ui, |ui| {
+                                for s in &a.servlets {
+                                    ui.label(&s.name);
+                                    ui.label(RichText::new(&s.class).monospace().size(11.0).color(p.apagado));
+                                    ui.label(RichText::new(s.patterns.join(", ")).monospace().size(11.0));
+                                    ui.end_row();
+                                }
+                            });
+                        }
+                        if !a.services.is_empty() {
+                            ui.add_space(6.0);
+                            ui.label(RichText::new(t!("SERVICIOS WEB")).size(10.5).strong().color(p.apagado));
+                            for s in &a.services {
+                                Frame::new().fill(p.codigo).stroke(Stroke::new(1.0, p.borde)).corner_radius(6.0).inner_margin(8).show(ui, |ui| {
+                                    ui.set_width(ui.available_width());
+                                    ui.horizontal(|ui| {
+                                        ui.label(RichText::new(&s.name).strong().color(p.texto));
+                                        ui.label(RichText::new(&s.source).small().color(p.apagado));
+                                    });
+                                    if let Some(c) = &s.class {
+                                        ui.label(RichText::new(c).monospace().size(11.0).color(p.apagado));
+                                    }
+                                    if !s.operations.is_empty() {
+                                        ui.horizontal_wrapped(|ui| {
+                                            for o in &s.operations {
+                                                crate::estilo::chip(ui, o);
+                                            }
+                                        });
+                                    } else {
+                                        ui.label(RichText::new(t!("Operaciones: las de la clase (no están en el descriptor)")).small().color(p.apagado));
+                                    }
+                                    if let Some(c) = &http {
+                                        let wsdl = format!("{}{}{}?wsdl", crate::tomcat::base_url(c, &a.host), if a.path == "/" { "" } else { &a.path }, s.url_path);
+                                        ui.horizontal(|ui| {
+                                            ui.label(RichText::new(&wsdl).monospace().size(11.0));
+                                            if ui.small_button(t!("Copiar")).clicked() {
+                                                ctx.copy_text(wsdl.clone());
+                                            }
+                                            if ui.small_button(t!("Probar")).clicked() {
+                                                probe = Some(wsdl.clone());
+                                            }
+                                        });
+                                    }
+                                });
+                                ui.add_space(4.0);
+                            }
+                        }
+                    });
+                }
+            });
+            if !r.users.is_empty() {
+                ui.add_space(10.0);
+                crate::estilo::tarjeta(ui, t!("Usuarios de tomcat-users.xml"), |ui| {
+                    Grid::new("usuarios").num_columns(2).spacing([14.0, 4.0]).show(ui, |ui| {
+                        for (u, roles) in &r.users {
+                            ui.label(RichText::new(u).strong());
+                            ui.label(RichText::new(roles).color(p.apagado));
+                            ui.end_row();
+                        }
+                    });
+                    ui.label(RichText::new(t!("Las contraseñas no se muestran ni se copian.")).small().color(p.apagado));
+                });
+            }
+            ui.add_space(16.0);
+        });
+        if let Some(t) = probe {
+            self.target = t;
+            self.view = View::Probe;
+            self.start_probe(&ctx);
+        }
+    }
+
     // ------------------------------------------------------------ ventanas
 
     fn dialogs(&mut self, ctx: &Context) {
@@ -902,7 +1254,7 @@ impl App {
 
     fn keys(&mut self, ctx: &Context) {
         let text_focus = ctx.memory(|m| m.focused().is_some());
-        let (f, r, f5, k1, k2, k3, l, del) = ctx.input_mut(|i| {
+        let (f, r, f5, k1, k2, k3, k4, l, del) = ctx.input_mut(|i| {
             (
                 i.consume_key(Modifiers::COMMAND, Key::F),
                 i.consume_key(Modifiers::COMMAND, Key::R),
@@ -910,6 +1262,7 @@ impl App {
                 i.consume_key(Modifiers::COMMAND, Key::Num1),
                 i.consume_key(Modifiers::COMMAND, Key::Num2),
                 i.consume_key(Modifiers::COMMAND, Key::Num3),
+                i.consume_key(Modifiers::COMMAND, Key::Num4),
                 i.consume_key(Modifiers::COMMAND, Key::L),
                 !text_focus && i.consume_key(Modifiers::NONE, Key::Delete),
             )
@@ -920,17 +1273,24 @@ impl App {
         if k2 {
             self.view = View::Conns;
         }
+        if k4 {
+            self.view = View::Tomcat;
+        }
         if k3 || l {
             self.view = View::Probe;
             self.focus_target = true;
         }
-        if f && self.view != View::Probe {
+        if f && matches!(self.view, View::Ports | View::Conns) {
             self.focus_filter = true;
         }
         if r || f5 {
-            self.refresh(ctx);
+            if self.view == View::Tomcat {
+                self.tomcat_search(ctx);
+            } else {
+                self.refresh(ctx);
+            }
         }
-        if del && self.dialog.is_none() && self.view != View::Probe
+        if del && self.dialog.is_none() && matches!(self.view, View::Ports | View::Conns)
             && let Some(pid) = self.picked_pid {
                 self.ask_kill(pid, false, ctx);
             }
@@ -941,7 +1301,7 @@ impl App {
                 self.show_keys = false;
             } else if self.show_updater && !self.updater.as_ref().is_some_and(|u| u.stage() == crate::update::Stage::Running) {
                 self.show_updater = false;
-            } else if !self.filter.is_empty() && self.view != View::Probe {
+            } else if !self.filter.is_empty() && matches!(self.view, View::Ports | View::Conns) {
                 self.filter.clear();
             }
         }
@@ -962,7 +1322,12 @@ impl App {
             match std::env::var("FARO_VISTA").as_deref() {
                 Ok("conexiones") => self.view = View::Conns,
                 Ok("probar") => self.view = View::Probe,
+                Ok("tomcat") => self.view = View::Tomcat,
                 _ => {}
+            }
+            if let Ok(t) = std::env::var("FARO_TOMCAT") {
+                self.session.tomcats.push(t.into());
+                self.view = View::Tomcat;
             }
             if let Ok(f) = std::env::var("FARO_FILTRO") {
                 self.filter = f;
@@ -984,7 +1349,7 @@ impl App {
             && let Some(pid) = self.picked_pid {
                 self.dialog = Some(Dialog::Kill { pid, name: self.proc_name(Some(pid)), force: false });
             }
-        let busy = self.loading.is_some() || self.probe.as_ref().is_some_and(|p| !p.is_done());
+        let busy = self.loading.is_some() || self.probe.as_ref().is_some_and(|p| !p.is_done()) || self.tomcat.job.is_some() || (self.view == View::Tomcat && !self.tomcat.searched);
         if self.frames < 40 || busy {
             ctx.request_repaint();
             return;
@@ -1077,6 +1442,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.poll(&ctx);
+        self.tomcat_poll(&ctx);
         self.keys(&ctx);
         let (settings_key, keys_key) = crate::estilo::atajos_comunes(&ctx);
         if settings_key {
@@ -1093,6 +1459,10 @@ impl eframe::App for App {
         });
         self.status_bar(ui);
         match self.view {
+            View::Tomcat => {
+                Panel::left("tomcats").resizable(true).default_size(270.0).min_size(220.0).show(ui, |ui| self.tomcat_list(ui));
+                CentralPanel::default().frame(crate::estilo::marco_central(ui.style())).show(ui, |ui| self.tomcat_view(ui));
+            }
             View::Probe => {
                 CentralPanel::default().frame(crate::estilo::marco_central(ui.style())).show(ui, |ui| self.probe_view(ui));
             }
@@ -1113,6 +1483,7 @@ impl eframe::App for App {
                     (crate::estilo::tecla("Ctrl+1"), t!("Puertos")),
                     (crate::estilo::tecla("Ctrl+2"), t!("Conexiones")),
                     (crate::estilo::tecla("Ctrl+3"), t!("Probar conexión")),
+                    (crate::estilo::tecla("Ctrl+4"), t!("Diagnóstico de Tomcat")),
                     (crate::estilo::tecla("Ctrl+L"), t!("Escribir el destino a probar")),
                     (crate::estilo::tecla("Ctrl+F"), t!("Filtrar")),
                     ("F5".to_string(), t!("Actualizar")),

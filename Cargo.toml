@@ -16,6 +16,8 @@ sha2 = "0.10"
 base64 = "0.22"
 sysinfo = { version = "0.40.4", default-features = false, features = ["system", "user"] }
 rustls-native-certs = "0.8.5"
+roxmltree = "0.21.2"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 # Ícono y datos de versión del .exe (solo al compilar en Windows): ver build.rs.
 [target.'cfg(windows)'.build-dependencies]
