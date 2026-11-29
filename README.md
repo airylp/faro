@@ -40,7 +40,16 @@ Para compilarlo con lo último de `main`: `… | sh -s -- compilar`.
   `tomcat-users.xml` (sin contraseñas), y hace el inventario de aplicaciones: WAR y carpetas, ruta de
   cada contexto, servlets, tecnologías (Axis2, Axis 1, CXF, JAX-WS, Spring, Jersey…) y los servicios
   web con sus operaciones y la URL del WSDL. Avisa de WAR sin desplegar, puertos ocupados por otro
-  proceso, conectores AJP y descriptores rotos. **Copiar informe** lo deja en Markdown.
+  proceso, conectores AJP y descriptores rotos. Además:
+  - **Logs**: errores recientes de `catalina.out`, `catalina.*.log` y `localhost.*.log` (con su causa),
+    las aplicaciones que no arrancaron y cada error junto a su aplicación; se abren en el buscador.
+  - **Manager**: con un usuario `manager-script` (de `tomcat-users.xml` o escrito a mano) pregunta qué
+    aplicaciones están activas y cuántas sesiones tienen.
+  - **Java**: cuál usa (del proceso, `setenv` o JAVA_HOME), su memoria (`-Xmx`…) y su cacerts, que se
+    abre en keyutil.
+  - **Certificados TLS** de los conectores: para quién son y cuándo vencen.
+  - **Probar todos los WSDL** de una vez.
+  - **Copiar informe** (Markdown) o **Guardar informe…** como `.md` o página `.html`.
 - Se actualiza sola cada 3 segundos («En vivo»). Sin permisos de administrador no se sabe el proceso
   de los puertos de otros usuarios: abre faro como administrador para verlos.
 

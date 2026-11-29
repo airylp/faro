@@ -506,6 +506,112 @@ fn http_step<S: Read + Write>(p: &Probe, ctx: Option<&eframe::egui::Context>, t:
     p.push(ctx, level, tf!("HTTP: {s}", s = status), detail.join("\n"), Some(ms));
 }
 
+/// Respuesta de `http_get`.
+#[derive(Clone, Debug)]
+pub struct HttpReply {
+    pub status: u16,
+    pub body: String,
+    pub ms: u128,
+}
+
+/// GET sencillo (HTTP/1.0, sin redirecciones) a `http://` o `https://` (TLS sin validar:
+/// es para servicios propios), con usuario y contraseña opcionales (Basic). Lee como
+/// mucho `max` bytes del cuerpo. Bloquea: llamar desde un hilo.
+pub fn http_get(url: &str, auth: Option<(&str, &str)>, max: usize) -> Result<HttpReply, String> {
+    use base64::Engine;
+    let (tls, rest) = if let Some(r) = url.strip_prefix("https://") {
+        (true, r)
+    } else if let Some(r) = url.strip_prefix("http://") {
+        (false, r)
+    } else {
+        return Err(tf!("dirección no compatible: {u}", u = url));
+    };
+    let (hostport, path) = match rest.find('/') {
+        Some(i) => (&rest[..i], &rest[i..]),
+        None => (rest, "/"),
+    };
+    let (host, port) = match hostport.rsplit_once(':').filter(|(h, _)| !h.ends_with(':')) {
+        Some((h, p)) => (h.trim_start_matches('[').trim_end_matches(']').to_string(), p.parse::<u16>().map_err(|_| t!("el puerto no es válido").to_string())?),
+        None => (hostport.to_string(), if tls { 443 } else { 80 }),
+    };
+    let st = Instant::now();
+    let addr = (host.as_str(), port).to_socket_addrs().map_err(|e| e.to_string())?.min_by_key(|a| a.is_ipv6()).ok_or_else(|| t!("sin direcciones").to_string())?;
+    let tcp = TcpStream::connect_timeout(&addr, TIMEOUT).map_err(|e| explain_tcp(&e).0)?;
+    tcp.set_read_timeout(Some(TIMEOUT)).ok();
+    tcp.set_write_timeout(Some(TIMEOUT)).ok();
+    let mut req = format!("GET {path} HTTP/1.0\r\nHost: {hostport}\r\nUser-Agent: faro\r\nAccept: */*\r\n");
+    if let Some((u, p)) = auth {
+        req += &format!("Authorization: Basic {}\r\n", base64::engine::general_purpose::STANDARD.encode(format!("{u}:{p}")));
+    }
+    req += "\r\n";
+    let mut buf = Vec::new();
+    let read_all = |s: &mut dyn ReadWrite, buf: &mut Vec<u8>| -> Result<(), String> {
+        s.write_all(req.as_bytes()).map_err(|e| e.to_string())?;
+        let mut chunk = [0u8; 8192];
+        while buf.len() < max + 16384 {
+            match s.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(n) => buf.extend_from_slice(&chunk[..n]),
+                Err(_) if !buf.is_empty() => break,
+                Err(e) => return Err(e.to_string()),
+            }
+        }
+        Ok(())
+    };
+    if tls {
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let config = ClientConfig::builder_with_provider(provider.clone())
+            .with_safe_default_protocol_versions()
+            .map_err(|e| e.to_string())?
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(AcceptAny(provider)))
+            .with_no_client_auth();
+        let name = ServerName::try_from(host.clone()).map_err(|_| t!("falta un host válido").to_string())?;
+        let conn = ClientConnection::new(Arc::new(config), name).map_err(|e| e.to_string())?;
+        let mut s = StreamOwned::new(conn, tcp);
+        read_all(&mut s, &mut buf)?;
+    } else {
+        let mut s = tcp;
+        read_all(&mut s, &mut buf)?;
+    }
+    let text = String::from_utf8_lossy(&buf);
+    let (head, body) = text.split_once("\r\n\r\n").unwrap_or((&text, ""));
+    let status = head.split_whitespace().nth(1).and_then(|c| c.parse().ok()).ok_or_else(|| t!("HTTP: la respuesta no es HTTP").to_string())?;
+    Ok(HttpReply { status, body: body.chars().take(max).collect(), ms: st.elapsed().as_millis() })
+}
+
+trait ReadWrite: Read + Write {}
+impl<T: Read + Write> ReadWrite for T {}
+
+/// Certificado que presenta un puerto TLS: (para quién, vence en segundos desde 1970).
+pub fn tls_leaf(host: &str, port: u16) -> Result<(String, i64), String> {
+    let addr = (host, port).to_socket_addrs().map_err(|e| e.to_string())?.min_by_key(|a| a.is_ipv6()).ok_or_else(|| t!("sin direcciones").to_string())?;
+    let mut tcp = TcpStream::connect_timeout(&addr, TIMEOUT).map_err(|e| explain_tcp(&e).0)?;
+    tcp.set_read_timeout(Some(TIMEOUT)).ok();
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let config = ClientConfig::builder_with_provider(provider.clone())
+        .with_safe_default_protocol_versions()
+        .map_err(|e| e.to_string())?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(AcceptAny(provider)))
+        .with_no_client_auth();
+    let name = ServerName::try_from(host.to_string()).map_err(|_| t!("falta un host válido").to_string())?;
+    let mut conn = ClientConnection::new(Arc::new(config), name).map_err(|e| e.to_string())?;
+    while conn.is_handshaking() {
+        conn.complete_io(&mut tcp).map_err(|e| e.to_string())?;
+    }
+    let der = conn.peer_certificates().and_then(|c| c.first()).map(|c| c.to_vec()).ok_or_else(|| t!("el servidor no presentó ningún certificado").to_string())?;
+    cert_summary(&der)
+}
+
+/// (para quién, vence) de un certificado DER.
+pub fn cert_summary(der: &[u8]) -> Result<(String, i64), String> {
+    use x509_parser::prelude::*;
+    let (_, c) = X509Certificate::from_der(der).map_err(|e| e.to_string())?;
+    let cn = c.subject().iter_common_name().next().and_then(|a| a.as_str().ok()).map(String::from).unwrap_or_else(|| c.subject().to_string());
+    Ok((cn, c.validity().not_after.timestamp()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -560,5 +666,23 @@ mod tests {
         wait(&p);
         assert_eq!(p.verdict(), Level::Err);
         assert!(p.report().contains("✖"));
+    }
+
+    #[test]
+    fn get_con_usuario() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            if let Ok((mut s, _)) = l.accept() {
+                let mut b = [0u8; 2048];
+                let n = s.read(&mut b).unwrap_or(0);
+                let req = String::from_utf8_lossy(&b[..n]).to_string();
+                let ok = req.contains("Authorization: Basic dTpw"); // «u:p»
+                let _ = s.write_all(if ok { b"HTTP/1.0 200 OK\r\n\r\nOK - Listed\n/:running:0:ROOT\n" } else { b"HTTP/1.0 401 No\r\n\r\n" });
+            }
+        });
+        let r = http_get(&format!("http://127.0.0.1:{port}/manager/text/list"), Some(("u", "p")), 1000).unwrap();
+        assert_eq!(r.status, 200);
+        assert!(r.body.contains("/:running:0:ROOT"));
     }
 }

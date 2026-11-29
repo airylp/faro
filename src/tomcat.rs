@@ -38,6 +38,8 @@ pub struct Connector {
     pub address: Option<String>,
     pub redirect: Option<u16>,
     pub keystore: Option<String>,
+    /// Certificado PEM (`certificateFile`, conectores con OpenSSL/APR).
+    pub cert_file: Option<String>,
 }
 
 impl Connector {
@@ -314,6 +316,11 @@ fn child_text(n: roxmltree::Node, tag: &str) -> Option<String> {
 /// Sustituye `${catalina.base}` y `${catalina.home}`.
 fn expand(v: &str, base: &Path, home: &Path) -> String {
     v.replace("${catalina.base}", &base.display().to_string()).replace("${catalina.home}", &home.display().to_string())
+}
+
+/// Ruta de un archivo de la configuración (relativa a CATALINA_BASE si no es absoluta).
+pub fn resolve_in(v: &str, base: &Path) -> PathBuf {
+    resolve(v, base, base, base)
 }
 
 fn resolve(v: &str, rel_to: &Path, base: &Path, home: &Path) -> PathBuf {
@@ -638,7 +645,8 @@ pub fn report(f: &Found) -> Report {
             let keystore = attr(&c, "keystoreFile")
                 .map(String::from)
                 .or_else(|| c.descendants().find(|n| n.is_element() && n.tag_name().name() == "Certificate").and_then(|n| attr(&n, "certificateKeystoreFile").or_else(|| attr(&n, "certificateFile"))).map(String::from));
-            r.connectors.push(Connector { port, protocol, tls, address: attr(&c, "address").map(String::from), redirect: attr(&c, "redirectPort").and_then(|p| p.parse().ok()), keystore });
+            let cert_file = attr(&c, "SSLCertificateFile").map(String::from).or_else(|| c.descendants().find(|n| n.is_element() && n.tag_name().name() == "Certificate").and_then(|n| attr(&n, "certificateFile")).map(String::from));
+            r.connectors.push(Connector { port, protocol, tls, address: attr(&c, "address").map(String::from), redirect: attr(&c, "redirectPort").and_then(|p| p.parse().ok()), keystore, cert_file });
         }
         for engine in children(service, "Engine") {
             let ename = attr(&engine, "name").unwrap_or("Catalina").to_string();
@@ -773,8 +781,20 @@ pub fn base_url(c: &Connector, host: &str) -> String {
     format!("{}://{h}:{}", c.scheme(), c.port)
 }
 
+/// Lo que se averigua aparte del archivo (en vivo) y va también al informe.
+#[derive(Default)]
+pub struct Extra<'a> {
+    pub java: Option<&'a JavaInfo>,
+    /// Certificado de cada conector TLS: (puerto, «para quién · vence …» o el error).
+    pub certs: Vec<(u16, String)>,
+    pub logs: Option<&'a Logs>,
+    pub manager: Option<&'a Manager>,
+    /// Resultado de probar cada WSDL: url → («200 · 35 ms» o error, bien).
+    pub wsdl: Option<&'a BTreeMap<String, (String, bool)>>,
+}
+
 /// Informe en Markdown (para copiar a un ticket o guardar).
-pub fn markdown(r: &Report, listening: &dyn Fn(u16) -> bool) -> String {
+pub fn markdown(r: &Report, listening: &dyn Fn(u16) -> bool, x: &Extra) -> String {
     let mut s = String::new();
     s += &format!("# Tomcat {}\n\n", r.version.as_deref().unwrap_or(t!("(versión desconocida)")));
     s += &format!("- CATALINA_BASE: `{}`\n", r.base.display());
@@ -798,6 +818,30 @@ pub fn markdown(r: &Report, listening: &dyn Fn(u16) -> bool) -> String {
             d.push(format!("keystore={k}"));
         }
         s += &format!("| {} | {} | {} | {} | {} |\n", c.port, c.protocol, if c.tls { t!("sí") } else { t!("no") }, if listening(c.port) { t!("sí") } else { t!("no") }, d.join(", "));
+    }
+    for (port, c) in &x.certs {
+        s += &format!("- {}\n", tf!("Certificado del puerto {p}: {c}", p = port, c = c));
+    }
+    if let Some(j) = x.java {
+        s += &format!("\n## Java\n\n- {}: {}\n", t!("Origen"), j.source);
+        if let Some(h) = &j.home {
+            s += &format!("- JAVA_HOME: `{}`\n", h.display());
+        }
+        if let Some(v) = &j.version {
+            s += &format!("- {}: {v}\n", t!("Versión"));
+        }
+        if !j.memory.is_empty() {
+            s += &format!("- {}: {}\n", t!("Memoria"), j.memory.join(" "));
+        }
+        if let Some(c) = &j.cacerts {
+            s += &format!("- cacerts: `{}`{}\n", c.display(), if j.custom_truststore { format!(" ({})", t!("javax.net.ssl.trustStore")) } else { String::new() });
+        }
+    }
+    if let Some(m) = x.manager {
+        s += &format!("\n## {}\n\n", t!("Estado según el Manager"));
+        if let Some(i) = &m.server_info {
+            s += &format!("```\n{}\n```\n", i.trim());
+        }
     }
     s += "\n## Hosts\n\n";
     for h in &r.hosts {
@@ -824,6 +868,14 @@ pub fn markdown(r: &Report, listening: &dyn Fn(u16) -> bool) -> String {
         if !a.frameworks.is_empty() {
             s += &format!("- {}: {}\n", t!("Tecnologías"), a.frameworks.join(", "));
         }
+        if let Some(st) = x.manager.and_then(|m| m.apps.iter().find(|m| m.path == a.path)) {
+            s += &format!("- {}: {} · {}\n", t!("Manager"), st.state, tf!("{n} sesiones", n = st.sessions));
+        }
+        if let Some(l) = x.logs {
+            for e in l.entries.iter().filter(|e| e.context.as_deref() == Some(a.path.as_str()) && e.error).rev().take(3) {
+                s += &format!("- ⚠ log: `{}`\n", e.line.chars().take(300).collect::<String>());
+            }
+        }
         if let Some(c) = http {
             s += &format!("- URL: {}{}\n", base_url(c, &a.host), if a.path == "/" { "/" } else { &a.path });
         }
@@ -838,7 +890,8 @@ pub fn markdown(r: &Report, listening: &dyn Fn(u16) -> bool) -> String {
             for sv in &a.services {
                 let url = http.map(|c| format!(" · {}{}{}?wsdl", base_url(c, &a.host), if a.path == "/" { "" } else { &a.path }, sv.url_path)).unwrap_or_default();
                 let ops = if sv.operations.is_empty() { String::new() } else { format!(" — {}: {}", t!("operaciones"), sv.operations.join(", ")) };
-                s += &format!("  - **{}** ({}){ops}{url}\n", sv.name, sv.source);
+                let probe = http.and_then(|c| x.wsdl?.get(&format!("{}{}{}?wsdl", base_url(c, &a.host), if a.path == "/" { "" } else { &a.path }, sv.url_path))).map(|(t, ok)| format!(" [{}{t}]", if *ok { "✔ " } else { "✖ " })).unwrap_or_default();
+                s += &format!("  - **{}** ({}){ops}{url}{probe}\n", sv.name, sv.source);
             }
         }
         for (warn, n) in &a.notes {
@@ -849,6 +902,15 @@ pub fn markdown(r: &Report, listening: &dyn Fn(u16) -> bool) -> String {
         s += &format!("\n## {}\n\n", t!("Usuarios de tomcat-users.xml"));
         for (u, roles) in &r.users {
             s += &format!("- {u}: {roles}\n");
+        }
+    }
+    if let Some(l) = x.logs {
+        let errs: Vec<&LogEntry> = l.entries.iter().filter(|e| e.error).collect();
+        if !errs.is_empty() {
+            s += &format!("\n## {} ({})\n\n", t!("Errores en los logs"), errs.len());
+            for e in errs.iter().rev().take(30) {
+                s += &format!("- `{}`\n", e.line.chars().take(300).collect::<String>());
+            }
         }
     }
     if !r.warnings.is_empty() {
@@ -891,6 +953,365 @@ pub fn date(ts: i64) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     format!("{:04}-{m:02}-{d:02}", yoe + era * 400 + i64::from(m <= 2))
+}
+
+// ------------------------------------------------------------------ logs
+
+#[derive(Clone, Debug)]
+pub struct LogEntry {
+    pub file: String,
+    pub line: String,
+    /// SEVERE/ERROR (si no, WARNING).
+    pub error: bool,
+    /// Contexto al que se refiere («/axis2»), si se sabe.
+    pub context: Option<String>,
+    /// Primera línea «Caused by:» que le sigue.
+    pub cause: Option<String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Logs {
+    pub files: Vec<PathBuf>,
+    /// Del más viejo al más nuevo (los últimos 300).
+    pub entries: Vec<LogEntry>,
+    /// Contextos que no arrancaron («startup failed», «Error deploying»…).
+    pub failed: Vec<String>,
+}
+
+/// Contexto mencionado en una línea: «Context [/x]», «[/ruta/x.war]», «web application directory [/ruta/x]».
+fn log_context(line: &str) -> Option<String> {
+    let mut rest = line;
+    while let Some(i) = rest.find('[') {
+        let after = &rest[i + 1..];
+        let Some(j) = after.find(']') else { break };
+        let inner = &after[..j];
+        rest = &after[j + 1..];
+        if inner.is_empty() || inner.contains(' ') && !inner.contains('/') {
+            continue;
+        }
+        if inner.starts_with('/') && !inner.contains('.') && inner.matches('/').count() <= 3 && !inner.contains(':') && !inner[1..].contains("//") {
+            // Una ruta de contexto («/axis2») o una carpeta desplegada («/opt/t/webapps/x»).
+            if let Some(name) = inner.rsplit_once("/webapps/").map(|(_, n)| n) {
+                return Some(context_path(name.trim_end_matches('/')).0);
+            }
+            return Some(if inner == "/" { "/".into() } else { inner.to_string() });
+        }
+        if let Some(war) = inner.strip_suffix(".war") {
+            let name = war.rsplit(['/', '\\']).next().unwrap_or(war);
+            return Some(context_path(name).0);
+        }
+        if inner.contains("/webapps/") || inner.contains("\\webapps\\") {
+            let name = inner.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or(inner);
+            return Some(context_path(name).0);
+        }
+    }
+    None
+}
+
+/// Lee el final (4 MB) de los logs más recientes de Tomcat y saca errores y avisos.
+pub fn read_logs(base: &Path) -> Logs {
+    let mut logs = Logs::default();
+    let dir = base.join("logs");
+    let Ok(rd) = std::fs::read_dir(&dir) else { return logs };
+    let mut files: Vec<(PathBuf, i64)> = rd.flatten().map(|e| e.path()).filter(|p| p.is_file()).filter_map(|p| mtime(&p).map(|m| (p, m))).collect();
+    files.sort_by_key(|f| std::cmp::Reverse(f.1));
+    // El catalina.out y el más nuevo de cada familia (catalina.*.log, localhost.*.log).
+    let mut picked: Vec<PathBuf> = Vec::new();
+    for fam in ["catalina.out", "catalina.", "localhost."] {
+        if let Some((p, _)) = files.iter().find(|(p, _)| {
+            let n = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            if fam == "catalina.out" { n == fam } else { n.starts_with(fam) && n.ends_with(".log") }
+        }) {
+            picked.push(p.clone());
+        }
+    }
+    for p in &picked {
+        let Ok(mut f) = std::fs::File::open(p) else { continue };
+        let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+        let start = len.saturating_sub(4 << 20);
+        let _ = f.seek(std::io::SeekFrom::Start(start));
+        let mut buf = Vec::new();
+        let _ = f.read_to_end(&mut buf);
+        let text = String::from_utf8_lossy(&buf);
+        let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let lines: Vec<&str> = text.lines().skip(if start > 0 { 1 } else { 0 }).collect();
+        for (i, l) in lines.iter().enumerate() {
+            let error = [" SEVERE ", " GRAVE ", " ERROR ", " GRAVE:", "SEVERE:"].iter().any(|k| l.contains(k));
+            let warn = [" WARNING ", " ADVERTENCIA ", " AVERTISSEMENT ", " WARN "].iter().any(|k| l.contains(k));
+            // Por la clase que lo escribe (los mensajes vienen traducidos según el idioma del sistema).
+            let failed = l.contains("startup failed")
+                || l.contains("Error deploying")
+                || (error && (l.contains("StandardContext.startInternal") || l.contains("HostConfig.deploy")) && log_context(l).is_some());
+            if !error && !warn && !failed {
+                continue;
+            }
+            // La causa: el último «Caused by:» de la traza o, si no hay, su primera excepción.
+            let trace: Vec<&str> = lines[i + 1..].iter().take(120).take_while(|n| !n.chars().next().is_some_and(|c| c.is_ascii_digit())).copied().collect();
+            let is_exc = |n: &str| {
+                let first = n.trim().split([':', ' ']).next().unwrap_or("");
+                first.contains('.') && (first.ends_with("Exception") || first.ends_with("Error"))
+            };
+            let cause = trace.iter().rev().find(|n| n.trim_start().starts_with("Caused by:")).or_else(|| trace.iter().find(|n| is_exc(n))).map(|c| c.trim().to_string());
+            let context = log_context(l);
+            if failed {
+                if let Some(c) = &context {
+                    if !logs.failed.contains(c) {
+                        logs.failed.push(c.clone());
+                    }
+                }
+            }
+            logs.entries.push(LogEntry { file: name.clone(), line: l.trim().to_string(), error: error || failed, context, cause });
+        }
+    }
+    // catalina.out y catalina.<fecha>.log suelen repetir lo mismo.
+    let mut seen = std::collections::HashSet::new();
+    logs.entries.retain(|e| seen.insert(e.line.clone()));
+    // Errores sin contexto (p. ej. en localhost.log, «Error configurando el escuchador…»): se
+    // atribuyen al contexto que falló en el mismo segundo.
+    let stamp = |l: &str| l.get(..20).filter(|t| t.chars().next().is_some_and(|c| c.is_ascii_digit())).map(String::from);
+    let failed_at: Vec<(String, String)> = logs.entries.iter().filter(|e| e.error && e.context.as_ref().is_some_and(|c| logs.failed.contains(c))).filter_map(|e| Some((stamp(&e.line)?, e.context.clone()?))).collect();
+    for e in logs.entries.iter_mut().filter(|e| e.error && e.context.is_none()) {
+        if let Some(ts) = stamp(&e.line) {
+            if let Some((_, c)) = failed_at.iter().find(|(t, _)| *t == ts) {
+                e.context = Some(c.clone());
+            }
+        }
+    }
+    let n = logs.entries.len();
+    logs.entries.drain(..n.saturating_sub(300));
+    logs.files = picked;
+    logs
+}
+
+// ------------------------------------------------------------------ Java
+
+#[derive(Clone, Debug, Default)]
+pub struct JavaInfo {
+    /// De dónde sale: el proceso en marcha, setenv.sh/.bat o JAVA_HOME del entorno.
+    pub source: String,
+    pub home: Option<PathBuf>,
+    pub version: Option<String>,
+    /// -Xms, -Xmx, -XX:MaxMetaspaceSize…
+    pub memory: Vec<String>,
+    pub cacerts: Option<PathBuf>,
+    /// El cacerts sale de -Djavax.net.ssl.trustStore.
+    pub custom_truststore: bool,
+}
+
+fn java_version(home: &Path) -> Option<String> {
+    let t = std::fs::read_to_string(home.join("release")).ok()?;
+    t.lines().find_map(|l| l.strip_prefix("JAVA_VERSION=")).map(|v| v.trim_matches('"').to_string())
+}
+
+/// Opciones de memoria de una línea de comandos u opciones.
+fn memory_flags(s: &str) -> Vec<String> {
+    s.split_whitespace().map(|w| w.trim_matches('"')).filter(|w| w.starts_with("-Xm") || w.starts_with("-XX:MaxMetaspaceSize") || w.starts_with("-XX:MaxRAMPercentage") || w.starts_with("-Xss")).map(String::from).collect()
+}
+
+/// Valor de una variable en setenv.sh / setenv.bat («JAVA_HOME=/x», «export X="…"», «set "X=…"»).
+fn setenv_var(text: &str, var: &str) -> Option<String> {
+    text.lines().rev().find_map(|l| {
+        let l = l.trim().trim_start_matches("export ").trim_start_matches("set ").trim_matches('"');
+        let v = l.strip_prefix(var)?.strip_prefix('=')?;
+        Some(v.trim().trim_matches('"').trim_matches('\'').to_string()).filter(|v| !v.is_empty())
+    })
+}
+
+/// Java que usa (o usaría) el Tomcat. `exe`/`cmd` = los del proceso, si está en marcha.
+pub fn java_info(f: &Found, exe: Option<&Path>, cmd: Option<&str>) -> JavaInfo {
+    let mut j = JavaInfo::default();
+    let setenv = ["bin/setenv.sh", "bin/setenv.bat"].iter().find_map(|n| std::fs::read_to_string(f.base.join(n)).ok().or_else(|| std::fs::read_to_string(f.home.join(n)).ok()));
+    if let (Some(exe), Some(cmd)) = (exe, cmd) {
+        j.source = t!("proceso en marcha").into();
+        // …/bin/java → JAVA_HOME (en Java 8 puede ser …/jre/bin/java).
+        j.home = exe.parent().and_then(|b| b.parent()).map(|h| if h.ends_with("jre") && h.parent().is_some_and(|p| p.join("release").is_file()) { h.parent().unwrap().to_path_buf() } else { h.to_path_buf() });
+        j.memory = memory_flags(cmd);
+        if let Some(ts) = sys_prop(cmd, "javax.net.ssl.trustStore") {
+            j.cacerts = Some(ts.into());
+            j.custom_truststore = true;
+        }
+    } else if let Some(text) = &setenv {
+        j.source = "setenv".into();
+        j.home = setenv_var(text, "JAVA_HOME").or_else(|| setenv_var(text, "JRE_HOME")).map(PathBuf::from);
+        for v in ["CATALINA_OPTS", "JAVA_OPTS"] {
+            if let Some(o) = setenv_var(text, v) {
+                j.memory.extend(memory_flags(&o));
+                if let Some(ts) = sys_prop(&o, "javax.net.ssl.trustStore") {
+                    j.cacerts = Some(ts.into());
+                    j.custom_truststore = true;
+                }
+            }
+        }
+    }
+    if j.home.is_none() {
+        if let Some(h) = std::env::var_os("JAVA_HOME").filter(|v| !v.is_empty()) {
+            j.source = "JAVA_HOME".into();
+            j.home = Some(h.into());
+        }
+    }
+    if let Some(h) = &j.home {
+        j.version = java_version(h);
+        if j.cacerts.is_none() {
+            j.cacerts = ["lib/security/cacerts", "jre/lib/security/cacerts"].iter().map(|r| h.join(r)).find(|p| p.is_file());
+        }
+    }
+    if j.source.is_empty() {
+        j.source = t!("no se sabe (sin proceso, setenv ni JAVA_HOME)").into();
+    }
+    j
+}
+
+// ------------------------------------------------------------------ Manager
+
+#[derive(Clone, Debug)]
+pub struct ManagerApp {
+    pub path: String,
+    /// running / stopped.
+    pub state: String,
+    pub sessions: u32,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Manager {
+    pub apps: Vec<ManagerApp>,
+    pub server_info: Option<String>,
+}
+
+/// Usuario con rol `manager-script` en tomcat-users.xml (el que usa la API de texto).
+pub fn manager_user(base: &Path) -> Option<(String, String)> {
+    let t = std::fs::read_to_string(base.join("conf/tomcat-users.xml")).ok()?;
+    let d = roxmltree::Document::parse(&t).ok()?;
+    d.descendants().filter(|n| n.is_element() && n.tag_name().name() == "user").find_map(|u| {
+        let roles = attr(&u, "roles")?;
+        roles.split(',').any(|r| r.trim() == "manager-script").then(|| (attr(&u, "username").or_else(|| attr(&u, "name")).unwrap_or("").to_string(), attr(&u, "password").unwrap_or("").to_string()))
+    })
+}
+
+/// «OK - Listed applications…\n/:running:0:ROOT\n…» → aplicaciones.
+pub fn parse_manager_list(text: &str) -> Result<Vec<ManagerApp>, String> {
+    let first = text.lines().next().unwrap_or("");
+    if !first.starts_with("OK") {
+        return Err(first.chars().take(200).collect());
+    }
+    Ok(text
+        .lines()
+        .skip(1)
+        .filter_map(|l| {
+            let mut it = l.splitn(4, ':');
+            Some(ManagerApp { path: it.next()?.to_string(), state: it.next()?.to_string(), sessions: it.next()?.parse().unwrap_or(0) })
+        })
+        .collect())
+}
+
+/// Pregunta al Manager (API de texto) qué aplicaciones están activas.
+pub fn query_manager(url: &str, user: &str, pass: &str) -> Result<Manager, String> {
+    let r = crate::probe::http_get(&format!("{url}/manager/text/list"), Some((user, pass)), 1 << 20)?;
+    match r.status {
+        200 => {}
+        401 => return Err(t!("el Manager rechazó el usuario o la contraseña (401)").into()),
+        403 => return Err(t!("el usuario no tiene el rol manager-script o el Manager solo acepta conexiones locales (403)").into()),
+        404 => return Err(t!("no hay Manager en este Tomcat (404)").into()),
+        s => return Err(tf!("el Manager respondió {s}", s = s)),
+    }
+    let apps = parse_manager_list(&r.body)?;
+    let server_info = crate::probe::http_get(&format!("{url}/manager/text/serverinfo"), Some((user, pass)), 1 << 16).ok().filter(|r| r.status == 200).map(|r| r.body.lines().skip(1).collect::<Vec<_>>().join("\n"));
+    Ok(Manager { apps, server_info })
+}
+
+// ------------------------------------------------------------------ HTML
+
+fn esc(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
+/// `código` y **negrita** de una línea ya escapada.
+fn inline(s: &str) -> String {
+    let mut out = String::new();
+    for (i, part) in esc(s).split('`').enumerate() {
+        if i % 2 == 1 {
+            out += &format!("<code>{part}</code>");
+        } else {
+            for (k, b) in part.split("**").enumerate() {
+                if k % 2 == 1 {
+                    out += &format!("<strong>{b}</strong>");
+                } else {
+                    out += b;
+                }
+            }
+        }
+    }
+    out
+}
+
+/// El Markdown que genera `markdown` como página HTML autónoma (títulos, listas, tablas y código).
+pub fn html(md: &str, title: &str) -> String {
+    let mut o = format!(
+        "<!doctype html><html><head><meta charset=\"utf-8\"><title>{}</title><style>body{{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 16px;color:#18181b}}h1{{font-size:1.6em}}h2{{margin-top:1.6em;border-bottom:1px solid #e4e4e7}}h3{{margin-top:1.2em;font-family:ui-monospace,monospace}}code,pre{{font-family:ui-monospace,monospace;font-size:.9em;background:#f4f4f5;border-radius:4px;padding:1px 4px}}pre{{padding:8px;overflow:auto}}table{{border-collapse:collapse}}td,th{{border:1px solid #e4e4e7;padding:4px 10px;text-align:left}}@media(prefers-color-scheme:dark){{body{{background:#18181b;color:#e4e4e7}}code,pre{{background:#27272a}}td,th,h2{{border-color:#3f3f46}}}}</style></head><body>\n",
+        esc(title)
+    );
+    let mut in_list = 0;
+    let mut in_table = false;
+    let mut in_pre = false;
+    let close_list = |o: &mut String, n: &mut i32, to: i32| {
+        while *n > to {
+            *o += "</ul>\n";
+            *n -= 1;
+        }
+    };
+    for l in md.lines() {
+        if l.starts_with("```") {
+            close_list(&mut o, &mut in_list, 0);
+            o += if in_pre { "</pre>\n" } else { "<pre>" };
+            in_pre = !in_pre;
+            continue;
+        }
+        if in_pre {
+            o += &format!("{}\n", esc(l));
+            continue;
+        }
+        if l.starts_with('|') {
+            close_list(&mut o, &mut in_list, 0);
+            if l.starts_with("|---") {
+                continue;
+            }
+            let cells: Vec<&str> = l.trim_matches('|').split('|').map(str::trim).collect();
+            let tag = if in_table { "td" } else { "th" };
+            if !in_table {
+                o += "<table>\n";
+                in_table = true;
+            }
+            o += &format!("<tr>{}</tr>\n", cells.iter().map(|c| format!("<{tag}>{}</{tag}>", inline(c))).collect::<String>());
+            continue;
+        } else if in_table {
+            o += "</table>\n";
+            in_table = false;
+        }
+        let depth = if l.starts_with("  - ") { 2 } else if l.starts_with("- ") { 1 } else { 0 };
+        if depth > 0 {
+            if in_list < depth {
+                o += "<ul>\n";
+                in_list += 1;
+            }
+            close_list(&mut o, &mut in_list, depth);
+            o += &format!("<li>{}</li>\n", inline(l.trim_start().trim_start_matches("- ")));
+            continue;
+        }
+        close_list(&mut o, &mut in_list, 0);
+        if let Some(h) = l.strip_prefix("### ") {
+            o += &format!("<h3>{}</h3>\n", inline(h));
+        } else if let Some(h) = l.strip_prefix("## ") {
+            o += &format!("<h2>{}</h2>\n", inline(h));
+        } else if let Some(h) = l.strip_prefix("# ") {
+            o += &format!("<h1>{}</h1>\n", inline(h));
+        } else if !l.trim().is_empty() {
+            o += &format!("<p>{}</p>\n", inline(l));
+        }
+    }
+    close_list(&mut o, &mut in_list, 0);
+    if in_table {
+        o += "</table>\n";
+    }
+    o + "</body></html>\n"
 }
 
 #[cfg(test)]
@@ -975,7 +1396,7 @@ pub mod tests {
     fn informe_real() {
         if let Ok(d) = std::env::var("FARO_TOMCAT_INFORME") {
             let f = Found { base: d.clone().into(), home: d.into(), origin: Origin::Folder, pid: None };
-            println!("{}", markdown(&report(&f), &|_| false));
+            println!("{}", markdown(&report(&f), &|_| false, &Extra { logs: Some(&read_logs(&f.base)), ..Default::default() }));
         }
     }
 
@@ -988,6 +1409,42 @@ pub mod tests {
         assert_eq!(sys_prop(r#"java "-Dcatalina.home=C:\Program Files\T" x"#, "catalina.home").as_deref(), Some(r"C:\Program Files\T"));
         assert_eq!(sys_prop(r#"java -Dcatalina.home="C:\Program Files\T" x"#, "catalina.home").as_deref(), Some(r"C:\Program Files\T"));
         assert_eq!(date(0), "1970-01-01");
+    }
+
+    #[test]
+    fn logs_java_manager_y_html() {
+        assert_eq!(log_context("SEVERE [main] org.apache.catalina.core.StandardContext.startInternal Context [/calc] startup failed due to previous errors").as_deref(), Some("/calc"));
+        assert_eq!(log_context("SEVERE [main] HostConfig.deployWAR Error deploying web application archive [/opt/t/webapps/api#v1.war]").as_deref(), Some("/api/v1"));
+        assert_eq!(log_context("INFO [main] Deploying web application directory [/opt/t/webapps/ROOT]").as_deref(), Some("/"));
+        let dir = std::env::temp_dir().join(format!("faro-logs-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("logs")).unwrap();
+        std::fs::create_dir_all(dir.join("bin")).unwrap();
+        std::fs::write(
+            dir.join("logs/catalina.2026-11-29.log"),
+            "29-Nov-2026 10:00:00.000 INFO [main] Server startup\n29-Nov-2026 10:00:01.000 SEVERE [main] org.apache.catalina.core.StandardContext.startInternal Context [/calc] startup failed due to previous errors\njava.lang.RuntimeException: x\n\tat a.b\nCaused by: java.lang.ClassNotFoundException: org.foo.Bar\n29-Nov-2026 10:00:02.000 WARNING [main] algo raro\n",
+        )
+        .unwrap();
+        let l = read_logs(&dir);
+        assert_eq!(l.failed, vec!["/calc"]);
+        assert_eq!(log_context("28-Nov-2026 23:58:28.407 GRAVE [x] org.apache.catalina.core.StandardContext.startInternal Falló en arranque del Contexto [/roto] debido a errores previos").as_deref(), Some("/roto"));
+        assert_eq!(l.entries.len(), 2);
+        assert_eq!(l.entries[0].cause.as_deref(), Some("Caused by: java.lang.ClassNotFoundException: org.foo.Bar"));
+        assert_eq!(read_logs(&dir).entries.len(), 2);
+        assert!(!l.entries[1].error);
+        std::fs::write(dir.join("bin/setenv.sh"), "export JAVA_HOME=/no/existe/jdk\nCATALINA_OPTS=\"-Xms512m -Xmx2g -Djavax.net.ssl.trustStore=/etc/x.jks\"\n").unwrap();
+        let f = Found { base: dir.clone(), home: dir.clone(), origin: Origin::Folder, pid: None };
+        let j = java_info(&f, None, None);
+        assert_eq!(j.home, Some(PathBuf::from("/no/existe/jdk")));
+        assert_eq!(j.memory, vec!["-Xms512m", "-Xmx2g"]);
+        assert!(j.custom_truststore);
+        let j = java_info(&f, Some(Path::new("/opt/jdk21/bin/java")), Some("/opt/jdk21/bin/java -Xmx1g -Dcatalina.base=/x"));
+        assert_eq!((j.home, j.memory), (Some(PathBuf::from("/opt/jdk21")), vec!["-Xmx1g".to_string()]));
+        let m = parse_manager_list("OK - Listed applications for virtual host [localhost]\n/:running:0:ROOT\n/calc:stopped:0:calc\n/api:running:3:api##2\n").unwrap();
+        assert_eq!(m.iter().map(|a| (a.path.as_str(), a.state.as_str(), a.sessions)).collect::<Vec<_>>(), vec![("/", "running", 0), ("/calc", "stopped", 0), ("/api", "running", 3)]);
+        assert!(parse_manager_list("FAIL - Unknown command").is_err());
+        let h = html("# T <x>\n\n| a | b |\n|---|---|\n| 1 | `c` |\n\n- uno **dos**\n  - tres\n", "T");
+        assert!(h.contains("<h1>T &lt;x&gt;</h1>") && h.contains("<th>a</th>") && h.contains("<td><code>c</code></td>") && h.contains("<strong>dos</strong>") && h.matches("<ul>").count() == 2);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -1018,7 +1475,7 @@ pub mod tests {
         assert!(calc.notes.iter().any(|n| n.0 && n.1.contains("sin desplegar")));
         assert!(r.apps.iter().find(|a| a.path == "/externa").unwrap().notes.iter().any(|n| n.1.contains("no existe")));
         assert_eq!(r.users, vec![("admin".to_string(), "manager-gui".to_string())]);
-        let md = markdown(&r, &|p| p == 8080);
+        let md = markdown(&r, &|p| p == 8080, &Extra::default());
         assert!(md.contains("http://localhost:8080/calc/v1/ws/Calc?wsdl"), "{md}");
         assert!(!md.contains("s3cr3to"));
         let _ = std::fs::remove_dir_all(&dir);

@@ -48,6 +48,8 @@ impl Procs {
         self.by_pid = sys
             .processes()
             .iter()
+            // En Linux también salen los hilos: solo los procesos.
+            .filter(|(_, p)| p.thread_kind().is_none())
             .map(|(pid, p)| {
                 let user = p.user_id().and_then(|u| users.as_ref()?.get_user_by_id(u)).map(|u| u.name().to_string()).unwrap_or_default();
                 let cmd = p.cmd().iter().map(|a| quote(&a.to_string_lossy())).collect::<Vec<_>>().join(" ");

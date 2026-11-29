@@ -623,3 +623,52 @@ Otro proceso usa este puerto: este Tomcat no podrá arrancar el conector («Addr
 El puerto {p} lo ocupa {n}: este Tomcat no podrá usarlo.	Port {p} is taken by {n}: this Tomcat will not be able to use it.	Le port {p} est occupé par {n} : ce Tomcat ne pourra pas l’utiliser.
 1 servicio	1 service	1 service
 otro proceso (de otro usuario o del sistema)	another process (of another user or the system)	un autre processus (d’un autre utilisateur ou du système)
+200, pero no es un WSDL	200, but it is not a WSDL	200, mais ce n’est pas un WSDL
+Abrir el cacerts en keyutil	Open the cacerts in keyutil	Ouvrir le cacerts dans keyutil
+Abrir en el buscador	Open in buscador	Ouvrir dans buscador
+Abrir en keyutil	Open in keyutil	Ouvrir dans keyutil
+Certificado	Certificate	Certificat
+Certificado del puerto {p}: {c}	Certificate of port {p}: {c}	Certificat du port {p} : {c}
+Consultar el Manager	Query the Manager	Interroger le Manager
+En Markdown (.md) o como página web (.html)	As Markdown (.md) or as a web page (.html)	En Markdown (.md) ou en page web (.html)
+Errores en los logs	Errors in the logs	Erreurs dans les journaux
+Estado según el Manager	Status according to the Manager	État selon le Manager
+Guardar informe…	Save report…	Enregistrer le rapport…
+Informe guardado en {p}	Report saved to {p}	Rapport enregistré dans {p}
+Logs · {n} errores	Logs · {n} errors	Journaux · {n} erreurs
+Manager	Manager	Manager
+Manager: {e}	Manager: {e}	Manager : {e}
+Necesita un usuario con el rol manager-script	Needs a user with the manager-script role	Nécessite un utilisateur avec le rôle manager-script
+No hay logs en la carpeta logs/.	There are no logs in the logs/ folder.	Aucun journal dans le dossier logs/.
+No se pudo abrir {a}: {e}	Could not open {a}: {e}	Impossible d’ouvrir {a} : {e}
+No se pudo guardar {p}	Could not save {p}	Impossible d’enregistrer {p}
+Pide cada WSDL y comprueba que responde con una definición de servicio	Requests each WSDL and checks it answers with a service definition	Demande chaque WSDL et vérifie qu’il répond avec une définition de service
+Pregunta al Manager de Tomcat (API de texto) qué aplicaciones están activas y cuántas sesiones tienen.	Asks the Tomcat Manager (text API) which applications are running and how many sessions they have.	Demande au Manager de Tomcat (API texte) quelles applications sont actives et combien de sessions elles ont.
+Probar todos los WSDL ({n})	Check all WSDLs ({n})	Tester tous les WSDL ({n})
+Página web	Web page	Page web
+Usuario de tomcat-users.xml: {u}	User from tomcat-users.xml: {u}	Utilisateur de tomcat-users.xml : {u}
+Ver o agregar los certificados de confianza de este Java	View or add this Java’s trusted certificates	Voir ou ajouter les certificats de confiance de ce Java
+contraseña	password	mot de passe
+el Manager rechazó el usuario o la contraseña (401)	the Manager rejected the user or password (401)	le Manager a refusé l’utilisateur ou le mot de passe (401)
+el Manager respondió {s}	the Manager answered {s}	le Manager a répondu {s}
+el usuario no tiene el rol manager-script o el Manager solo acepta conexiones locales (403)	the user lacks the manager-script role or the Manager only accepts local connections (403)	l’utilisateur n’a pas le rôle manager-script ou le Manager n’accepte que les connexions locales (403)
+en el almacén {k}: ábrelo en keyutil para verlo (Tomcat parado)	in the keystore {k}: open it in keyutil to see it (Tomcat stopped)	dans le magasin {k} : ouvrez-le dans keyutil pour le voir (Tomcat arrêté)
+javax.net.ssl.trustStore	javax.net.ssl.trustStore	javax.net.ssl.trustStore
+la predeterminada de la JVM (¼ de la RAM)	the JVM default (¼ of the RAM)	celle par défaut de la JVM (¼ de la RAM)
+no arrancó	did not start	n’a pas démarré
+no hay Manager en este Tomcat (404)	there is no Manager in this Tomcat (404)	il n’y a pas de Manager dans ce Tomcat (404)
+no se encontró el certificado en la configuración	the certificate was not found in the configuration	certificat introuvable dans la configuration
+no se sabe (sin proceso, setenv ni JAVA_HOME)	unknown (no process, setenv or JAVA_HOME)	inconnu (ni processus, ni setenv, ni JAVA_HOME)
+proceso en marcha	running process	processus en cours
+sin direcciones	no addresses	aucune adresse
+usuario	user	utilisateur
+{a} no está instalado: se abre con el programa del sistema	{a} is not installed: opening with the system program	{a} n’est pas installé : ouverture avec le programme du système
+{cn} · vence el {d} (en {n} días)	{cn} · expires on {d} (in {n} days)	{cn} · expire le {d} (dans {n} jours)
+{cn} · vencido el {d}	{cn} · expired on {d}	{cn} · expiré le {d}
+{c} no arrancó (según el log)	{c} did not start (according to the log)	{c} n’a pas démarré (selon le journal)
+{n} aplicaciones activas de {t} · {s} sesiones	{n} of {t} applications running · {s} sessions	{n} applications actives sur {t} · {s} sessions
+{n} sesiones	{n} sessions	{n} sessions
+{ok} de {n} responden	{ok} of {n} respond	{ok} sur {n} répondent
+Últimos errores ({n})	Latest errors ({n})	Dernières erreurs ({n})
+○ detenida	○ stopped	○ arrêtée
+● activa · {n} sesiones	● running · {n} sessions	● active · {n} sessions
