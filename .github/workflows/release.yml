@@ -1,0 +1,149 @@
+# Versiones: al subir un tag «v*» (p. ej. `git tag v0.1.0 && git push origin v0.1.0`)
+# compila faro en Linux, macOS (universal: Apple Silicon + Intel) y Windows y
+# publica los archivos en GitHub Releases. «Run workflow» (a mano) solo compila y
+# deja los archivos como artefactos, sin publicar nada.
+name: Versiones
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+          - os: macos-latest
+            name: macos-universal
+          - os: windows-latest
+            name: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libssl-dev
+
+      - name: Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          if [ "$RUNNER_OS" = macOS ]; then rustup target add x86_64-apple-darwin aarch64-apple-darwin; fi
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Versión
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)-prueba"; fi
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          # Los lee la app al compilar (update.rs): versión y commit publicados.
+          echo "FARO_VERSION=v$V" >> "$GITHUB_ENV"
+          echo "FARO_COMMIT=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Tests
+        if: runner.os == 'Linux'
+        run: cargo test --release --locked
+
+      - name: Compilar y empaquetar (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release --locked
+          mkdir -p dist/faro-$VERSION-linux-x86_64
+          cp target/release/faro README.md LICENSE dist/faro-$VERSION-linux-x86_64/
+          tar -C dist -czf dist/faro-$VERSION-linux-x86_64.tar.gz faro-$VERSION-linux-x86_64
+
+      - name: Compilar y empaquetar (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+          APP=dist/Faro.app
+          mkdir -p "$APP/Contents/MacOS"
+          lipo -create -output "$APP/Contents/MacOS/faro" target/aarch64-apple-darwin/release/faro target/x86_64-apple-darwin/release/faro
+          # Ícono (la «P» de cubos): PNG generados por la propia app → .icns.
+          mkdir -p "$APP/Contents/Resources"
+          "$APP/Contents/MacOS/faro" --iconset dist/faro.iconset
+          iconutil -c icns dist/faro.iconset -o "$APP/Contents/Resources/faro.icns"
+          rm -rf dist/faro.iconset
+          cat > "$APP/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>Faro</string>
+            <key>CFBundleDisplayName</key><string>Faro</string>
+            <key>CFBundleIdentifier</key><string>io.github.airylp.faro</string>
+            <key>CFBundleExecutable</key><string>faro</string>
+            <key>CFBundleIconFile</key><string>faro</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$VERSION</string>
+            <key>CFBundleVersion</key><string>$VERSION</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          EOF
+          codesign --force --deep -s - "$APP"
+          ditto -c -k --keepParent "$APP" dist/faro-$VERSION-macos-universal.zip
+
+      - name: Compilar y empaquetar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cargo build --release --locked
+          # OpenGL por software (Mesa llvmpipe, de github.com/pal1000/mesa-dist-win): sin
+          # tarjeta gráfica utilizable (máquinas virtuales, Escritorio remoto) Windows solo
+          # da OpenGL 1.1 y la ventana no abriría. Junto al .exe, Windows usa esta opengl32.dll.
+          $mesa = "26.3.1"
+          Invoke-WebRequest "https://github.com/pal1000/mesa-dist-win/releases/download/$mesa/mesa3d-$mesa-release-msvc.7z" -OutFile mesa.7z
+          if ((Get-FileHash mesa.7z -Algorithm SHA256).Hash -ne "64E84CF13D67DD354640BF443ED0445E6A83AFD06A5729F0750B3744D633B3F1") { throw "mesa.7z: SHA-256 inesperado" }
+          7z e mesa.7z -otarget\release -y x64\opengl32.dll x64\libgallium_wgl.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path target\release\faro.exe, target\release\opengl32.dll, target\release\libgallium_wgl.dll, windows\MESA.txt, README.md, LICENSE -DestinationPath "dist\faro-$env:VERSION-windows-x86_64.zip"
+          # Instalador (Inno Setup, windows/faro.iss): lo usan install.ps1 y el actualizador.
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$env:VERSION" windows\faro.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item target\instalador\*.exe dist\
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faro-${{ matrix.name }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.exe
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          notes="Prototipo de faro: qué puertos están abiertos y qué proceso los usa, conexiones del equipo y pruebas de conexión (DNS, TCP, TLS, HTTP).
+
+          - **macOS** (Apple Silicon e Intel): descarga \`faro-*-macos-universal.zip\`, descomprímelo y mueve *Faro.app* a Aplicaciones. No está firmada: la primera vez usa clic derecho → Abrir, o \`xattr -dr com.apple.quarantine /Applications/Faro.app\`.
+          - **Windows** 10/11: abre \`faro-*-setup.exe\` (o, en PowerShell, \`irm https://raw.githubusercontent.com/airylp/faro/main/install.ps1 | iex\`). Versión portátil: \`faro-*-windows-x86_64.zip\`. SmartScreen: «Más información» → «Ejecutar de todas formas».
+          - **Linux** x86_64: \`tar xzf faro-*-linux-x86_64.tar.gz\` y ejecuta \`./faro\`."
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --prerelease --title "faro $GITHUB_REF_NAME (prototipo)" --notes "$notes" -R "$GITHUB_REPOSITORY"
+          fi

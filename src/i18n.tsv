@@ -1,0 +1,554 @@
+Ajustes	Settings	Réglages
+Versión {v}	Version {v}	Version {v}
+⟳ Buscar actualizaciones…	⟳ Check for updates…	⟳ Rechercher des mises à jour…
+↺ Restablecer	↺ Reset	↺ Réinitialiser
+Vuelve a los ajustes predeterminados	Go back to the default settings	Revenir aux réglages par défaut
+Los cambios se aplican y se guardan solos.	Changes are applied and saved automatically.	Les modifications sont appliquées et enregistrées automatiquement.
+Idioma	Language	Langue
+Tema	Theme	Thème
+Sistema	System	Système
+Claro	Light	Clair
+Oscuro	Dark	Sombre
+Autor	Author	Auteur
+Sitio web	Website	Site web
+Licencia	License	Licence
+MIT · © 2026 {user}	MIT · © 2026 {user}	MIT · © 2026 {user}
+ver	view	voir
+Hecho con	Made with	Fait avec
+Versiones	Releases	Versions
+Reportar un problema	Report a problem	Signaler un problème
+Código fuente	Source code	Code source
+Buscar actualizaciones…	Check for updates…	Rechercher des mises à jour…
+Cerrar	Close	Fermer
+Abrir carpeta	Open folder	Ouvrir le dossier
+Configuración	Configuration	Configuration
+Visor y editor de archivos de varios GB	Viewer and editor for multi-GB files	Visionneuse et éditeur de fichiers de plusieurs Go
+Probador de conexiones JDBC con consola SQL	JDBC connection tester with SQL console	Testeur de connexions JDBC avec console SQL
+Cliente HTTP y SOAP para probar APIs	HTTP and SOAP client for testing APIs	Client HTTP et SOAP pour tester des API
+General	General	Général
+Actualizar {app}	Update {app}	Mettre à jour {app}
+Versión instalada: {v}	Installed version: {v}	Version installée : {v}
+Buscando la última versión en GitHub…	Looking for the latest version on GitHub…	Recherche de la dernière version sur GitHub…
+✔ Ya tienes la última versión ({v}).	✔ You already have the latest version ({v}).	✔ Vous avez déjà la dernière version ({v}).
+Reinstalar de todos modos	Reinstall anyway	Réinstaller quand même
+Hay una versión nueva: {v}	A new version is available: {v}	Une nouvelle version est disponible : {v}
+Se descarga el instalador; al reiniciar, {app} se cierra, se instala la versión nueva y vuelve a abrirse.	The installer is downloaded; on restart, {app} closes, the new version is installed and it opens again.	L'installateur est téléchargé ; au redémarrage, {app} se ferme, la nouvelle version s'installe et se rouvre.
+Se descarga el código, se compila (la primera vez tarda unos minutos) y se reemplaza la app instalada. Puedes seguir usando {app} mientras tanto.	The source is downloaded, built (the first time takes a few minutes) and the installed app is replaced. You can keep using {app} meanwhile.	Le code est téléchargé, compilé (la première fois prend quelques minutes) et l'app installée est remplacée. Vous pouvez continuer à utiliser {app} pendant ce temps.
+Se descarga la versión publicada y se reemplaza la app instalada. Puedes seguir usando {app} mientras tanto.	The published version is downloaded and replaces the installed app. You can keep using {app} meanwhile.	La version publiée est téléchargée et remplace l'app installée. Vous pouvez continuer à utiliser {app} pendant ce temps.
+Actualizar ahora	Update now	Mettre à jour maintenant
+Actualizando… (puedes seguir trabajando)	Updating… (you can keep working)	Mise à jour… (vous pouvez continuer à travailler)
+✔ Versión nueva instalada.	✔ New version installed.	✔ Nouvelle version installée.
+Reiniciar ahora	Restart now	Redémarrer maintenant
+o úsala la próxima vez que abras {app}	or use it next time you open {app}	ou utilisez-la la prochaine fois que vous ouvrirez {app}
+No se pudo actualizar: {e}	Could not update: {e}	Impossible de mettre à jour : {e}
+Reintentar	Retry	Réessayer
+Registro:	Log:	Journal :
+Hay una versión nueva ({v}): clic para actualizar	A new version is available ({v}): click to update	Une nouvelle version est disponible ({v}) : cliquez pour mettre à jour
+Buscar actualizaciones · versión {v}	Check for updates · version {v}	Rechercher des mises à jour · version {v}
+Atajos de teclado	Keyboard shortcuts	Raccourcis clavier
+Cerrar la ventana de delante	Close the front window	Fermer la fenêtre au premier plan
+Acerca de {app}	About {app}	À propos de {app}
+Atajos de teclado (F1)	Keyboard shortcuts (F1)	Raccourcis clavier (F1)
+no se pudo	could not	impossible
+Clic para cerrar	Click to close	Cliquer pour fermer
+Abrir	Open	Ouvrir
+Abrir…	Open…	Ouvrir…
+Aceptar	OK	Valider
+Actualizaciones	Updates	Mises à jour
+Avisar de versiones nuevas (punto verde en ⬇; mira GitHub al abrir y cada 6 horas)	Notify about new versions (green dot on ⬇; checks GitHub at startup and every 6 hours)	Signaler les nouvelles versions (point vert sur ⬇ ; consulte GitHub au démarrage et toutes les 6 heures)
+Buscar	Search	Rechercher
+Cambios sin guardar	Unsaved changes	Modifications non enregistrées
+Cancelar	Cancel	Annuler
+Contraseña	Password	Mot de passe
+Copiar	Copy	Copier
+Crear	Create	Créer
+Descartar	Discard	Abandonner
+Exportar…	Export…	Exporter…
+Formato	Format	Format
+Guardar	Save	Enregistrer
+Guardar como…	Save as…	Enregistrer sous…
+Guardar en otro archivo…	Save to another file…	Enregistrer dans un autre fichier…
+No se pudo abrir la versión nueva: {e}	Could not open the new version: {e}	Impossible d'ouvrir la nouvelle version : {e}
+No se pudo abrir {f}: {e}	Could not open {f}: {e}	Impossible d'ouvrir {f} : {e}
+No se pudo exportar: {e}	Could not export: {e}	Impossible d'exporter : {e}
+No se pudo guardar: {e}	Could not save: {e}	Impossible d'enregistrer : {e}
+Nuevo	New	Nouveau
+Quitar	Remove	Retirer
+Ruta copiada	Path copied	Chemin copié
+Servidor	Server	Serveur
+Tipo	Type	Type
+Todos	All	Tous
+falló (mira el registro)	failed (see the log)	échec (voir le journal)
+no hay instalador publicado	no published installer	aucun installateur publié
+no se pudo consultar GitHub: {e}	could not query GitHub: {e}	impossible d’interroger GitHub : {e}
+no se pudo descargar: {e}	could not download: {e}	téléchargement impossible : {e}
+no se pudo ejecutar curl: {e}	could not run curl: {e}	impossible d'exécuter curl : {e}
+no se pudo iniciar: {e}	could not start: {e}	impossible de démarrer : {e}
+respuesta inesperada de GitHub	unexpected response from GitHub	réponse inattendue de GitHub
+terminó sin instalar la app	finished without installing the app	terminé sans installer l'app
+{v} (compilación local)	{v} (local build)	{v} (compilation locale)
+● sin guardar	● unsaved	● non enregistré
+ (si ese puerto empieza en claro, como un servidor de correo, prueba con STARTTLS)	 (if that port starts in plain text, like a mail server, try STARTTLS)	 (si ce port commence en clair, comme un serveur de messagerie, essayez STARTTLS)
+(certificado ilegible)	(unreadable certificate)	(certificat illisible)
+(clave secreta)	(secret key)	(clé secrète)
+(nuevo almacén)	(new keystore)	(nouveau magasin)
+Abierto sin comprobar la contraseña: se pedirá al guardar.	Opened without checking the password: it will be asked when saving.	Ouvert sans vérifier le mot de passe : il sera demandé à l'enregistrement.
+Abre primero un almacén (o crea uno nuevo) para agregar certificados.	Open a keystore first (or create a new one) to add certificates.	Ouvrez d'abord un magasin (ou créez-en un) pour ajouter des certificats.
+Abrir almacén	Open keystore	Ouvrir un magasin
+Abrir almacén…	Open keystore…	Ouvrir un magasin…
+Abrir el almacén o agregar el certificado	Open the keystore or add the certificate	Ouvrir le magasin ou ajouter le certificat
+Abrir sin contraseña	Open without password	Ouvrir sans mot de passe
+Abrir un almacén	Open a keystore	Ouvrir un magasin
+Abrir un almacén JKS o PKCS12 (Ctrl+O)	Open a JKS or PKCS12 keystore (Ctrl+O)	Ouvrir un magasin JKS ou PKCS12 (Ctrl+O)
+Agregado	Added	Ajouté
+Agregados {n} certificados. Guarda (Ctrl+S) para escribirlos en el archivo.	Added {n} certificates. Save (Ctrl+S) to write them to the file.	{n} certificats ajoutés. Enregistrez (Ctrl+S) pour les écrire dans le fichier.
+Agregar certificados	Add certificates	Ajouter des certificats
+Agregar certificados de un archivo .pem, .crt, .cer o .der (también se pueden arrastrar o pegar con Ctrl+V)	Add certificates from a .pem, .crt, .cer or .der file (you can also drag them or paste with Ctrl+V)	Ajouter des certificats depuis un fichier .pem, .crt, .cer ou .der (on peut aussi les glisser ou coller avec Ctrl+V)
+Agregar de un servidor	Add from a server	Ajouter depuis un serveur
+Agregar los certificados PEM copiados	Add the copied PEM certificates	Ajouter les certificats PEM copiés
+Agregar {n} al almacén	Add {n} to the keystore	Ajouter {n} au magasin
+Alias	Alias	Alias
+Alias:	Alias:	Alias :
+Almacenes y certificados	Keystores and certificates	Magasins et certificats
+Almacén	Keystore	Magasin
+Antes de guardar, copiar el archivo original a la carpeta de respaldos	Before saving, copy the original file to the backups folder	Avant d'enregistrer, copier le fichier d'origine dans le dossier de sauvegardes
+Arrastrar un archivo	Drag a file	Glisser un fichier
+Automático (por puerto)	Automatic (by port)	Automatique (selon le port)
+Buscar (alias, nombre, emisor, huella)…	Search (alias, name, issuer, fingerprint)…	Rechercher (alias, nom, émetteur, empreinte)…
+Buscar otra vez	Search again	Rechercher à nouveau
+Cadena ({n} certificados)	Chain ({n} certificates)	Chaîne ({n} certificats)
+Cambiar el alias	Change the alias	Changer l'alias
+Certificado de confianza	Trusted certificate	Certificat de confiance
+Certificados	Certificates	Certificats
+Certificados de confianza de Java (cacerts)	Java trusted certificates (cacerts)	Certificats de confiance Java (cacerts)
+Clave	Key	Clé
+Clave privada con su cadena (se conserva tal cual)	Private key with its chain (kept as is)	Clé privée avec sa chaîne (conservée telle quelle)
+Clave secreta (se conserva tal cual)	Secret key (kept as is)	Clé secrète (conservée telle quelle)
+Clic: cambiar la contraseña del almacén	Click: change the keystore password	Clic : changer le mot de passe du magasin
+Clic: copiar la ruta	Click: copy the path	Clic : copier le chemin
+Consejo: agrega la autoridad (intermedio o raíz) en vez del certificado del servidor; así sigue valiendo cuando el servidor lo renueve.	Tip: add the authority (intermediate or root) instead of the server certificate; it keeps working when the server renews it.	Conseil : ajoutez l'autorité (intermédiaire ou racine) plutôt que le certificat du serveur ; il restera valable quand le serveur le renouvellera.
+Consultar	Fetch	Interroger
+Contraseña comprobada	Password verified	Mot de passe vérifié
+Contraseña con la que guardar el almacén:	Password to save the keystore with:	Mot de passe pour enregistrer le magasin :
+Contraseña del almacén	Keystore password	Mot de passe du magasin
+Contraseña sin comprobar	Password not verified	Mot de passe non vérifié
+Copia de seguridad	Backup	Sauvegarde
+Copiar PEM	Copy PEM	Copier le PEM
+Copiar huella SHA-256	Copy SHA-256 fingerprint	Copier l'empreinte SHA-256
+Crear un almacén vacío	Create an empty keystore	Créer un magasin vide
+DER (binario, uno solo)	DER (binary, single)	DER (binaire, un seul)
+De un archivo o texto	From a file or text	Depuis un fichier ou du texte
+De un archivo…	From a file…	Depuis un fichier…
+De un servidor	From a server	Depuis un serveur
+De un servidor…	From a server…	Depuis un serveur…
+Desmarcar	Uncheck	Décocher
+El almacén está vacío: agrega certificados de un servidor o de un archivo.	The keystore is empty: add certificates from a server or a file.	Le magasin est vide : ajoutez des certificats depuis un serveur ou un fichier.
+El almacén tiene cambios sin guardar.	The keystore has unsaved changes.	Le magasin a des modifications non enregistrées.
+El cacerts de un Java instalado en el sistema suele ser del administrador.	The cacerts of a system-wide Java usually belongs to the administrator.	Le cacerts d'un Java installé pour le système appartient généralement à l'administrateur.
+El de Java 9 en adelante (recomendado)	Used by Java 9 and later (recommended)	Celui de Java 9 et suivants (recommandé)
+Elegir archivo…	Choose file…	Choisir un fichier…
+Elige un certificado para ver su detalle.	Choose a certificate to see its details.	Choisissez un certificat pour voir ses détails.
+Emitido para	Issued to	Délivré à
+Emitido por	Issued by	Délivré par
+Error	Error	Erreur
+Escribe la contraseña del almacén para guardarlo.	Type the keystore password to save it.	Saisissez le mot de passe du magasin pour l'enregistrer.
+Exportados {n} certificados a {f}	Exported {n} certificates to {f}	{n} certificats exportés vers {f}
+Exportar certificados	Export certificates	Exporter des certificats
+Exportar los marcados	Export the checked ones	Exporter les cochés
+Firma	Signature	Signature
+Guardado	Saving	Enregistrement
+Guardado: {f}	Saved: {f}	Enregistré : {f}
+Guardar almacén como	Save keystore as	Enregistrer le magasin sous
+Guardar como (otro formato o contraseña)	Save as (another format or password)	Enregistrer sous (autre format ou mot de passe)
+Guardar como administrador	Save as administrator	Enregistrer en tant qu'administrateur
+Guardar en otro archivo, otro formato (JKS/PKCS12) u otra contraseña (Ctrl+Shift+S)	Save to another file, format (JKS/PKCS12) or password (Ctrl+Shift+S)	Enregistrer dans un autre fichier, format (JKS/PKCS12) ou mot de passe (Ctrl+Shift+S)
+Guardar los cambios en el archivo (Ctrl+S)	Save the changes to the file (Ctrl+S)	Enregistrer les modifications dans le fichier (Ctrl+S)
+Guardar los marcados en un archivo PEM (Ctrl+E)	Save the checked ones to a PEM file (Ctrl+E)	Enregistrer les cochés dans un fichier PEM (Ctrl+E)
+Hacen falta permisos	Permissions needed	Autorisations nécessaires
+Hay cambios sin guardar en el almacén: guárdalos antes de reiniciar.	The keystore has unsaved changes: save them before restarting.	Le magasin a des modifications non enregistrées : enregistrez-les avant de redémarrer.
+Huella copiada	Fingerprint copied	Empreinte copiée
+Intermedio	Intermediate	Intermédiaire
+JKS o PKCS12 (cacerts, truststore, keystore)	JKS or PKCS12 (cacerts, truststore, keystore)	JKS ou PKCS12 (cacerts, truststore, keystore)
+Java no confiaría en este servidor: {m}	Java would not trust this server: {m}	Java ne ferait pas confiance à ce serveur : {m}
+Java ya confía en este servidor con este almacén.	Java already trusts this server with this keystore.	Java fait déjà confiance à ce serveur avec ce magasin.
+Java	Java	Java
+La de fábrica del cacerts de Java es «changeit».	The default one for Java's cacerts is "changeit".	Celui par défaut du cacerts de Java est « changeit ».
+Las aplicaciones Java dejarán de confiar en los servidores que dependan de ellos. El archivo no cambia hasta guardar.	Java applications will stop trusting servers that depend on them. The file does not change until you save.	Les applications Java ne feront plus confiance aux serveurs qui en dépendent. Le fichier ne change pas avant l'enregistrement.
+Las aplicaciones Java que usan este almacén deben conocer la contraseña (javax.net.ssl.trustStorePassword).	Java applications using this keystore must know the password (javax.net.ssl.trustStorePassword).	Les applications Java qui utilisent ce magasin doivent connaître le mot de passe (javax.net.ssl.trustStorePassword).
+Las claves privadas solo se pueden guardar en su formato original.	Private keys can only be saved in their original format.	Les clés privées ne peuvent être enregistrées que dans leur format d'origine.
+Los cacerts de los Java instalados y los almacenes recientes	The cacerts of installed Java versions and recent keystores	Les cacerts des Java installés et les magasins récents
+Marca casillas para exportar o quitar varios a la vez.	Check boxes to export or remove several at once.	Cochez des cases pour exporter ou retirer plusieurs à la fois.
+Marcar los visibles	Check the visible ones	Cocher les visibles
+Marcar los {n} vencidos	Check the {n} expired	Cocher les {n} expirés
+Marcar o desmarcar los visibles (Ctrl+A)	Check or uncheck the visible ones (Ctrl+A)	Cocher ou décocher les visibles (Ctrl+A)
+Mostrar u ocultar	Show or hide	Afficher ou masquer
+N.º de serie	Serial number	N° de série
+Ningún almacén abierto	No keystore open	Aucun magasin ouvert
+Ningún certificado coincide con la búsqueda.	No certificate matches the search.	Aucun certificat ne correspond à la recherche.
+No se encontró ningún Java instalado	No installed Java found	Aucun Java installé trouvé
+No se encontró ningún Java instalado: abre el cacerts a mano o arrastra aquí un archivo.	No installed Java found: open the cacerts manually or drag a file here.	Aucun Java installé trouvé : ouvrez le cacerts manuellement ou glissez un fichier ici.
+No se pudo hacer la copia de seguridad: {e}	Could not make the backup: {e}	Impossible de faire la sauvegarde : {e}
+No se pudo leer {f}: {e}	Could not read {f}: {e}	Impossible de lire {f} : {e}
+No tienes permiso para escribir en {f}.	You don't have permission to write {f}.	Vous n'avez pas l'autorisation d'écrire {f}.
+Nombres	Names	Noms
+Nueva contraseña (se aplica al guardar):	New password (applied when saving):	Nouveau mot de passe (appliqué à l'enregistrement) :
+Nuevo almacén	New keystore	Nouveau magasin
+PEM copiado	PEM copied	PEM copié
+Para Java 8 y anteriores	For Java 8 and earlier	Pour Java 8 et antérieurs
+Quitados {n} certificados (falta guardar)	Removed {n} certificates (not saved yet)	{n} certificats retirés (à enregistrer)
+Quitar certificados	Remove certificates	Retirer des certificats
+Quitar los marcados (o el elegido)	Remove the checked ones (or the selected one)	Retirer les cochés (ou celui choisi)
+Quitar los marcados del almacén (Supr)	Remove the checked ones from the keystore (Del)	Retirer les cochés du magasin (Suppr)
+Quitar…	Remove…	Retirer…
+Raíz	Root	Racine
+Recientes	Recent	Récents
+Respaldos	Backups	Sauvegardes
+Se abrió sin contraseña: clic para escribirla (hace falta para guardar)	Opened without password: click to type it (needed to save)	Ouvert sans mot de passe : cliquez pour le saisir (nécessaire pour enregistrer)
+Sistema (ca-certificates-java)	System (ca-certificates-java)	Système (ca-certificates-java)
+Solo JKS: se ven los certificados, pero hará falta la contraseña para guardar	JKS only: certificates are shown, but the password will be needed to save	JKS uniquement : les certificats sont visibles, mais le mot de passe sera nécessaire pour enregistrer
+Supr	Del	Suppr
+TLS directo	Direct TLS	TLS direct
+También puedes arrastrar aquí un almacén o un certificado.	You can also drag a keystore or a certificate here.	Vous pouvez aussi glisser ici un magasin ou un certificat.
+Traer los certificados de un servidor (HTTPS, correo, LDAPS, base de datos…) y agregarlos (Ctrl+L)	Fetch a server's certificates (HTTPS, mail, LDAPS, database…) and add them (Ctrl+L)	Récupérer les certificats d'un serveur (HTTPS, messagerie, LDAPS, base de données…) et les ajouter (Ctrl+L)
+Un PKCS12 no se puede leer sin su contraseña.	A PKCS12 cannot be read without its password.	Un PKCS12 ne peut pas être lu sans son mot de passe.
+Un almacén vacío al que agregar certificados	An empty keystore to add certificates to	Un magasin vide où ajouter des certificats
+Vence	Expires	Expire
+Vencido: {t}	Expired: {t}	Expiré : {t}
+Vigente	Valid	Valide
+Vigente, {t}	Valid, {t}	Valide, {t}
+Válido desde	Valid from	Valide depuis
+Válido hasta	Valid until	Valide jusqu'au
+Ya está en el almacén como «{a}»	Already in the keystore as "{a}"	Déjà dans le magasin sous « {a} »
+\nTambién lo usan: {l}	\nAlso used by: {l}	\nÉgalement utilisé par : {l}
+archivo JKS dañado o incompleto	damaged or incomplete JKS file	fichier JKS endommagé ou incomplet
+autofirmado (raíz)	self-signed (root)	auto-signé (racine)
+autoridad (CA)	authority (CA)	autorité (CA)
+cacerts de {j}	cacerts of {j}	cacerts de {j}
+certificado no válido: {e}	invalid certificate: {e}	certificat invalide : {e}
+contraseña incorrecta	wrong password	mot de passe incorrect
+dirección IPv6 mal escrita	malformed IPv6 address	adresse IPv6 mal écrite
+el almacén no tiene certificados de confianza	the keystore has no trusted certificates	le magasin n'a aucun certificat de confiance
+el certificado aún no es válido	the certificate is not valid yet	le certificat n'est pas encore valide
+el certificado del servidor está vencido	the server certificate has expired	le certificat du serveur a expiré
+el certificado no es para ese nombre de host	the certificate is not for that host name	le certificat ne correspond pas à ce nom d'hôte
+el puerto no es válido	the port is not valid	le port n'est pas valide
+el servidor cerró la conexión antes de pasar a TLS	the server closed the connection before switching to TLS	le serveur a fermé la connexion avant de passer en TLS
+el servidor no aceptó STARTTLS ({p}, {s}): {l}	the server did not accept STARTTLS ({p}, {s}): {l}	le serveur n'a pas accepté STARTTLS ({p}, {s}) : {l}
+el servidor no presentó ningún certificado	the server presented no certificate	le serveur n'a présenté aucun certificat
+el servidor {p} mandó datos inesperados después de aceptar STARTTLS	the {p} server sent unexpected data after accepting STARTTLS	le serveur {p} a envoyé des données inattendues après avoir accepté STARTTLS
+emitido por {i}	issued by {i}	délivré par {i}
+es un almacén JCEKS; conviértelo a PKCS12 con keytool -importkeystore	it is a JCEKS keystore; convert it to PKCS12 with keytool -importkeystore	c'est un magasin JCEKS ; convertissez-le en PKCS12 avec keytool -importkeystore
+escribe una URL o un host	type a URL or a host	saisissez une URL ou un hôte
+esquema no admitido: {s}://	unsupported scheme: {s}://	schéma non pris en charge : {s}://
+falta el alias	the alias is missing	l'alias manque
+falta un host válido	a valid host is missing	il manque un hôte valide
+hace falta una contraseña para guardar el almacén	a password is needed to save the keystore	un mot de passe est nécessaire pour enregistrer le magasin
+http:// no usa certificados; ¿querías https://?	http:// uses no certificates; did you mean https://?	http:// n'utilise pas de certificats ; vouliez-vous dire https:// ?
+las claves de un PKCS12 no se pueden pasar a JKS; guárdalo como PKCS12	keys from a PKCS12 cannot be moved to JKS; save it as PKCS12	les clés d'un PKCS12 ne peuvent pas passer en JKS ; enregistrez-le en PKCS12
+las claves privadas de un JKS no se pueden pasar a PKCS12; guárdalo como JKS	private keys from a JKS cannot be moved to PKCS12; save it as JKS	les clés privées d'un JKS ne peuvent pas passer en PKCS12 ; enregistrez-le en JKS
+ningún certificado del almacén respalda esta cadena	no certificate in the keystore backs this chain	aucun certificat du magasin ne valide cette chaîne
+no es un almacén JKS ni PKCS12 válido ({e})	not a valid JKS or PKCS12 keystore ({e})	ce n'est pas un magasin JKS ou PKCS12 valide ({e})
+no existe «{a}»	"{a}" does not exist	« {a} » n'existe pas
+no se completó el saludo TLS: {e}{h}	the TLS handshake did not complete: {e}{h}	la négociation TLS n'a pas abouti : {e}{h}
+no se encontró ningún certificado (se esperaba PEM o DER)	no certificate found (PEM or DER expected)	aucun certificat trouvé (PEM ou DER attendu)
+no se encontró {h}: {e}	{h} not found: {e}	{h} introuvable : {e}
+no se guardó (¿se canceló la contraseña de administrador?)	not saved (was the administrator password cancelled?)	non enregistré (le mot de passe administrateur a-t-il été annulé ?)
+no se pudo conectar a {h}:{p}: {e}	could not connect to {h}:{p}: {e}	impossible de se connecter à {h}:{p} : {e}
+no se pudo generar el PKCS12: {e}	could not generate the PKCS12: {e}	impossible de générer le PKCS12 : {e}
+no se pudo pedir permisos de administrador: {e}	could not request administrator permissions: {e}	impossible de demander les droits administrateur : {e}
+o pega uno o varios certificados PEM:	or paste one or more PEM certificates:	ou collez un ou plusieurs certificats PEM :
+saludo	greeting	accueil
+se cortó la conexión con el servidor: {e}	the connection to the server was cut: {e}	la connexion au serveur a été coupée : {e}
+servidor.ejemplo.com, https://…, smtp://…:587, jdbc:…	server.example.com, https://…, smtp://…:587, jdbc:…	serveur.exemple.com, https://…, smtp://…:587, jdbc:…
+texto pegado	pasted text	texte collé
+tipo de entrada JKS desconocido ({t})	unknown JKS entry type ({t})	type d'entrée JKS inconnu ({t})
+un bloque PEM tiene base64 inválido	a PEM block has invalid base64	un bloc PEM a un base64 invalide
+vence en {n} días	expires in {n} days	expire dans {n} jours
+venció hace {n} días	expired {n} days ago	expiré depuis {n} jours
+versión de JKS no admitida ({v})	unsupported JKS version ({v})	version JKS non prise en charge ({v})
+ya existe	already exists	existe déjà
+ya hay una entrada «{a}»	there is already an entry "{a}"	il y a déjà une entrée « {a} »
+{f} está protegido con contraseña (la de fábrica de Java, «changeit», no sirvió).	{f} is password-protected (Java's default, "changeit", did not work).	{f} est protégé par mot de passe (celui par défaut de Java, « changeit », n'a pas fonctionné).
+{h}:{p} · {pr} · el servidor mandó {n} certificados	{h}:{p} · {pr} · the server sent {n} certificates	{h}:{p} · {pr} · le serveur a envoyé {n} certificats
+{n} años	{n} years	{n} ans
+{n} certificados	{n} certificates	{n} certificats
+{n} certificados de {s}	{n} certificates from {s}	{n} certificats de {s}
+{n} marcados	{n} checked	{n} cochés
+{n} vencidos	{n} expired	{n} expirés
+· vence {f} ({t})	· expires {f} ({t})	· expire le {f} ({t})
+¿Quitar {n} certificados del almacén?	Remove {n} certificates from the keystore?	Retirer {n} certificats du magasin ?
+… y {n} más	… and {n} more	… et {n} de plus
+{n} días	{n} days	{n} jours
+Agregado en esta sesión	Added in this session	Ajouté pendant cette session
+{f} (el actual)	{f} (current)	{f} (actuel)
+El almacén ya es {f}: se guarda en el mismo formato.	The keystore is already {f}: it is saved in the same format.	Le magasin est déjà en {f} : il est enregistré dans le même format.
+Se convertirá de {a} a {b}.	It will be converted from {a} to {b}.	Il sera converti de {a} en {b}.
+(elige un almacén)	(choose a keystore)	(choisissez un magasin)
+(ninguno)	(none)	(aucun)
+Agregar certificados no lo arregla: hay que corregirlo en el servidor	Adding certificates won't fix it: it has to be fixed on the server	Ajouter des certificats ne le corrige pas : il faut le corriger sur le serveur
+Almacenes	Keystores	Magasins
+Comparar almacenes	Compare keystores	Comparer des magasins
+Comparar con	Compare with	Comparer avec
+Comparar con:	Compare with:	Comparer avec :
+Comparar este almacén con otro (p. ej. el cacerts de otro Java o de otro servidor) y copiar los certificados que le falten	Compare this keystore with another (e.g. another Java's or another server's cacerts) and copy the certificates it lacks	Comparer ce magasin avec un autre (p. ex. le cacerts d'un autre Java ou d'un autre serveur) et copier les certificats qui lui manquent
+Comparar…	Compare…	Comparer…
+Conexión {pr}: {tls}	Connection {pr}: {tls}	Connexion {pr} : {tls}
+Contraseña del otro almacén:	Other keystore's password:	Mot de passe de l'autre magasin :
+Copiar {n} a este almacén	Copy {n} to this keystore	Copier {n} dans ce magasin
+El certificado es para {h}	The certificate is for {h}	Le certificat est pour {h}
+El certificado no es para {h} (es para: {n})	The certificate is not for {h} (it is for: {n})	Le certificat n'est pas pour {h} (il est pour : {n})
+El servidor manda certificados que sobran: {l}	The server sends unneeded certificates: {l}	Le serveur envoie des certificats superflus : {l}
+El servidor manda la cadena en desorden	The server sends the chain out of order	Le serveur envoie la chaîne dans le désordre
+El servidor manda las intermedias que hacen falta	The server sends the intermediates it needs	Le serveur envoie les intermédiaires nécessaires
+El servidor no manda la intermedia «{n}»: Java no puede armar la cadena aunque tenga la raíz	The server doesn't send the intermediate “{n}”: Java can't build the chain even if it has the root	Le serveur n'envoie pas l'intermédiaire « {n} » : Java ne peut pas construire la chaîne même s'il a la racine
+Elige otro almacén para ver qué certificados tiene uno y no el otro.	Choose another keystore to see which certificates one has and the other doesn't.	Choisissez un autre magasin pour voir quels certificats l'un a et pas l'autre.
+En los dos: {n}	In both: {n}	Dans les deux : {n}
+Java confía en este servidor con este almacén	Java trusts this server with this keystore	Java fait confiance à ce serveur avec ce magasin
+Ninguno	None	Aucun
+No se pudo completar la cadena hasta la raíz: {m}	Couldn't complete the chain up to the root: {m}	Impossible de compléter la chaîne jusqu'à la racine : {m}
+Se arregla agregando {r} «{n}» (ya está marcado abajo)	Fixed by adding {r} “{n}” (already checked below)	Corrigé en ajoutant {r} « {n} » (déjà coché ci-dessous)
+Solo en el otro	Only in the other	Seulement dans l'autre
+Solo en el otro: {n}	Only in the other: {n}	Seulement dans l'autre : {n}
+Solo en este	Only in this one	Seulement dans celui-ci
+Solo en este: {n}	Only in this one: {n}	Seulement dans celui-ci : {n}
+Todos los certificados de la cadena están vigentes	All certificates in the chain are valid	Tous les certificats de la chaîne sont valides
+demasiadas redirecciones	too many redirects	trop de redirections
+dirección no compatible: {u}	unsupported address: {u}	adresse non prise en charge : {u}
+el certificado del servidor	the server certificate	le certificat du serveur
+la intermedia	the intermediate	l'intermédiaire
+la raíz	the root	la racine
+no lo manda el servidor; descargado de la dirección que indica su certificado hijo	not sent by the server; downloaded from the address in its child certificate	non envoyé par le serveur ; téléchargé depuis l'adresse indiquée par son certificat enfant
+no lo manda el servidor; está en el cacerts de {j}	not sent by the server; found in the cacerts of {j}	non envoyé par le serveur ; présent dans le cacerts de {j}
+no se encontró «{n}»	“{n}” was not found	« {n} » introuvable
+no se pudo descargar «{n}»: {e}	couldn't download “{n}”: {e}	impossible de télécharger « {n} » : {e}
+respuesta HTTP no válida	invalid HTTP response	réponse HTTP invalide
+{u} respondió {c}	{u} answered {c}	{u} a répondu {c}
+«{n}» aún no es válido (desde {f})	“{n}” is not valid yet (from {f})	« {n} » n'est pas encore valide (à partir du {f})
+«{n}» vence en {d} días	“{n}” expires in {d} days	« {n} » expire dans {d} jours
+«{n}» venció el {f}	“{n}” expired on {f}	« {n} » a expiré le {f}
+Agregado al almacén	Added to the keystore	Ajouté au magasin
+Autoridad (CA)	Authority (CA)	Autorité (CA)
+Clave privada	Private key	Clé privée
+Clave secreta	Secret key	Clé secrète
+Clave y firma	Key and signature	Clé et signature
+Correo	Email	E-mail
+De confianza	Trusted	De confiance
+Del tema	From theme	Du thème
+Desde	From	Du
+Estado o provincia	State or province	État ou province
+Fondo	Background	Fond
+Hasta	Until	Au
+Huellas	Fingerprints	Empreintes
+Identificador	Identifier	Identifiant
+Letra	Text	Texte
+Lista de certificados	Certificate list	Liste des certificats
+Localidad	Locality	Localité
+Nombres alternativos ({n})	Alternative names ({n})	Noms alternatifs ({n})
+Organización	Organization	Organisation
+Otro color	Other color	Autre couleur
+País	Country	Pays
+Por sí mismo (autofirmado)	By itself (self-signed)	Par lui-même (auto-signé)
+Se conserva tal cual al guardar.	Kept as is when saving.	Conservé tel quel à l'enregistrement.
+Si eliges solo el fondo, la letra se ajusta sola para que se lea bien.	If you only choose the background, the text adjusts itself to stay readable.	Si vous ne choisissez que le fond, le texte s'ajuste seul pour rester lisible.
+Unidad	Unit	Unité
+Vigencia	Validity	Validité
+Vigente · {t}	Valid · {t}	Valide · {t}
+vence {f}	expires {f}	expire le {f}
+Grafito claro	Light graphite	Graphite clair
+Grafito oscuro	Dark graphite	Graphite sombre
+Grafito: paneles en otro gris y separaciones marcadas	Graphite: panels in a different grey and clear separations	Graphite : panneaux d’un autre gris et séparations marquées
+Agrega los certificados de un servidor, quita los que sobran y exporta lo que necesites.	Add a server's certificates, remove the ones you don't need and export what you need.	Ajoutez les certificats d’un serveur, retirez ceux en trop et exportez ce dont vous avez besoin.
+JKS o PKCS12: cacerts, truststore, keystore	JKS or PKCS12: cacerts, truststore, keystore	JKS ou PKCS12 : cacerts, truststore, keystore
+Uno vacío al que agregar certificados	An empty one to add certificates to	Un magasin vide où ajouter des certificats
+Arrastra aquí un archivo	Drop a file here	Déposez un fichier ici
+Un almacén o un certificado (.pem, .cer, .crt)	A store or a certificate (.pem, .cer, .crt)	Un magasin ou un certificat (.pem, .cer, .crt)
+CACERTS DE JAVA EN ESTE EQUIPO	JAVA CACERTS ON THIS COMPUTER	CACERTS JAVA SUR CET ORDINATEUR
+Vuelve a buscar los Java instalados	Look for installed Java again	Rechercher à nouveau les Java installés
+No se encontró ningún Java instalado. Abre el cacerts a mano (está en lib/security dentro del JDK) o arrástralo aquí.	No installed Java was found. Open the cacerts by hand (it is in lib/security inside the JDK) or drop it here.	Aucun Java installé trouvé. Ouvrez le cacerts à la main (dans lib/security du JDK) ou déposez-le ici.
+también lo usan: {lista}	also used by: {lista}	aussi utilisé par : {lista}
+ABIERTOS HACE POCO	RECENTLY OPENED	OUVERTS RÉCEMMENT
+Ubicación	Location	Emplacement
+No se pudo leer con la contraseña «changeit»	Could not be read with the password “changeit”	Impossible de le lire avec le mot de passe « changeit »
+Tu usuario no puede escribir en él: al guardar se pedirán permisos de administrador	Your user cannot write to it: saving will ask for administrator rights	Votre utilisateur ne peut pas y écrire : l’enregistrement demandera des droits d’administrateur
+Proyecto	Project	Projet
+Este equipo	This computer	Cet ordinateur
+Dibujo	Rendering	Rendu
+Copiar información	Copy information	Copier les informations
+Versión, sistema y carpetas, para pegarlos al reportar un problema	Version, system and folders, to paste when reporting a problem	Version, système et dossiers, à coller pour signaler un problème
+OpenGL (wgpu no disponible)	OpenGL (wgpu not available)	OpenGL (wgpu indisponible)
+Recuperación	Recovery	Récupération
+Java encontrados	Java found	Java trouvés
+Descargar	Download	Télécharger
+Instalar	Install	Installer
+Listo	Done	Terminé
+Preparando…	Preparing…	Préparation…
+Descargando… {p} %	Downloading… {p} %	Téléchargement… {p} %
+Descargando…	Downloading…	Téléchargement…
+Compilando… ({n} paquetes)	Building… ({n} packages)	Compilation… ({n} paquets)
+Instalando…	Installing…	Installation…
+Puedes seguir usando {app} mientras tanto.	You can keep using {app} meanwhile.	Vous pouvez continuer à utiliser {app} pendant ce temps.
+Ver detalle	Show details	Voir le détail
+Copiar detalle	Copy details	Copier le détail
+Copia el registro para pegarlo en un reporte	Copies the log to paste into a report	Copie le journal pour le coller dans un rapport
+Sin registro.	No log.	Aucun journal.
+(este equipo)	(this computer)	(cet ordinateur)
+(terminado)	(ended)	(terminé)
+Abrir su carpeta	Open its folder	Ouvrir son dossier
+Acceso	Access	Accès
+Actualizado ahora	Updated just now	Mis à jour à l’instant
+Actualizado hace {s} s	Updated {s} s ago	Mis à jour il y a {s} s
+Actualizar	Refresh	Actualiser
+Actualizar la lista sola cada 3 segundos	Refresh the list every 3 seconds	Actualiser la liste toutes les 3 secondes
+CLOSE_WAIT: el otro lado cerró y este proceso aún no. Si se acumulan, la aplicación no está cerrando sus conexiones.	CLOSE_WAIT: the other side closed and this process has not yet. If they pile up, the application is not closing its connections.	CLOSE_WAIT : l’autre côté a fermé et ce processus pas encore. S’ils s’accumulent, l’application ne ferme pas ses connexions.
+CPU	CPU	CPU
+Cadena enviada	Chain sent	Chaîne envoyée
+Certificado del servidor	Server certificate	Certificat du serveur
+Certificado vencido el {f}	Certificate expired on {f}	Certificat expiré le {f}
+Certificado vigente: vence en {d} días	Certificate valid: expires in {d} days	Certificat valide : expire dans {d} jours
+Certificado:	Certificate:	Certificat :
+Comando	Command	Commande
+Comando copiado	Command copied	Commande copiée
+Conecta, pero hay avisos.	It connects, but there are warnings.	La connexion fonctionne, mais il y a des avertissements.
+Conectado a {a}	Connected to {a}	Connecté à {a}
+Conexiones	Connections	Connexions
+Conexiones abiertas de este equipo con otros (Ctrl+2)	Open connections from this computer to others (Ctrl+2)	Connexions ouvertes de cet ordinateur vers d’autres (Ctrl+2)
+Conexiones {n}	Connections {n}	Connexions {n}
+Confianza: el sistema NO acepta el certificado	Trust: the system does NOT accept the certificate	Confiance : le système n’accepte PAS le certificat
+Confianza: el sistema acepta el certificado	Trust: the system accepts the certificate	Confiance : le système accepte le certificat
+Confianza: no se pudieron leer los certificados del sistema	Trust: could not read the system certificates	Confiance : impossible de lire les certificats du système
+Copiar el comando	Copy the command	Copier la commande
+Copiar el informe	Copy the report	Copier le rapport
+Copiar puerto	Copy port	Copier le port
+DNS: no se encontró {h}	DNS: {h} not found	DNS : {h} introuvable
+DNS: {h} → {n} direcciones	DNS: {h} → {n} addresses	DNS : {h} → {n} adresses
+Doble clic	Double-click	Double clic
+Ejemplos: localhost:8080 · https://intranet/api · jdbc:postgresql://bd:5432/app · smtp.empresa.com:587	Examples: localhost:8080 · https://intranet/api · jdbc:postgresql://db:5432/app · smtp.company.com:587	Exemples : localhost:8080 · https://intranet/api · jdbc:postgresql://bd:5432/app · smtp.entreprise.com:587
+El certificado no menciona {h}	The certificate does not mention {h}	Le certificat ne mentionne pas {h}
+El certificado vence en {d} días ({f})	The certificate expires in {d} days ({f})	Le certificat expire dans {d} jours ({f})
+El equipo responde, pero nada escucha en ese puerto (servicio parado o puerto equivocado), o un cortafuegos la rechaza.	The host answers, but nothing listens on that port (service stopped or wrong port), or a firewall rejects it.	La machine répond, mais rien n’écoute sur ce port (service arrêté ou mauvais port), ou un pare-feu la rejette.
+El proceso {pid} ya no existe.	Process {pid} no longer exists.	Le processus {pid} n’existe plus.
+El puerto {n} está libre: nada escucha en él en este equipo.	Port {n} is free: nothing listens on it on this computer.	Le port {n} est libre : rien n’écoute dessus sur cet ordinateur.
+El servidor no envía los certificados intermedios	The server does not send the intermediate certificates	Le serveur n’envoie pas les certificats intermédiaires
+El servidor responde con un error propio: la red funciona, el problema está en la aplicación.	The server answers with its own error: the network works, the problem is in the application.	Le serveur répond avec sa propre erreur : le réseau fonctionne, le problème vient de l’application.
+El servidor responde pero pide autenticación o no da permiso.	The server answers but asks for authentication or denies access.	Le serveur répond mais demande une authentification ou refuse l’accès.
+El sistema o un programa de seguridad bloqueó la conexión.	The system or a security program blocked the connection.	Le système ou un logiciel de sécurité a bloqué la connexion.
+Elige un puerto o una conexión para ver su proceso.	Pick a port or a connection to see its process.	Choisissez un port ou une connexion pour voir son processus.
+En vivo	Live	En direct
+En {d}	In {d}	Dans {d}
+Es para: {l}	It is for: {l}	Il est pour : {l}
+Escribe host:puerto, una URL o una cadena JDBC. Se prueba el nombre (DNS), la conexión (TCP), el certificado (TLS) y, si es web, la respuesta HTTP.	Type host:port, a URL or a JDBC string. It checks the name (DNS), the connection (TCP), the certificate (TLS) and, if it is web, the HTTP response.	Saisissez hôte:port, une URL ou une chaîne JDBC. On teste le nom (DNS), la connexion (TCP), le certificat (TLS) et, si c’est du web, la réponse HTTP.
+Escribe un host o una URL	Type a host or a URL	Saisissez un hôte ou une URL
+Escribe «host:puerto» para probar otro.	Type «host:port» to try another one.	Saisissez « hôte:port » pour en tester un autre.
+Escribir el destino a probar	Type the target to check	Saisir la cible à tester
+Escucha en	Listens on	Écoute sur
+Estado	State	État
+Filtrar	Filter	Filtrer
+Filtrar: puerto, proceso, dirección…	Filter: port, process, address…	Filtrer : port, processus, adresse…
+Forzar cierre	Force quit	Forcer la fermeture
+HTTP: la respuesta no es HTTP	HTTP: the response is not HTTP	HTTP : la réponse n’est pas du HTTP
+HTTP: no llegó respuesta	HTTP: no response arrived	HTTP : aucune réponse
+HTTP: no se pudo enviar la petición	HTTP: could not send the request	HTTP : impossible d’envoyer la requête
+HTTP: {s}	HTTP: {s}	HTTP : {s}
+Hay un problema: mira el primer paso en rojo.	There is a problem: look at the first red step.	Il y a un problème : regardez la première étape en rouge.
+Informe copiado	Report copied	Rapport copié
+Iniciado	Started	Démarré
+La resolución tardó más de 1 s: el servidor DNS va lento o no responde el primero.	Resolution took more than 1 s: the DNS server is slow or the first one does not answer.	La résolution a pris plus de 1 s : le serveur DNS est lent ou le premier ne répond pas.
+Le pide al proceso que se cierre (SIGTERM): puede guardar y liberar sus puertos	Asks the process to quit (SIGTERM): it can save and release its ports	Demande au processus de se fermer (SIGTERM) : il peut enregistrer et libérer ses ports
+Leyendo puertos y procesos…	Reading ports and processes…	Lecture des ports et des processus…
+Leyendo…	Reading…	Lecture…
+Lo abrió	Started by	Lancé par
+Lo cierra sin más (SIGKILL): úsalo si «Terminar» no funciona	Closes it right away (SIGKILL): use it if «End» does not work	Le ferme immédiatement (SIGKILL) : à utiliser si « Terminer » ne marche pas
+Lo que escucha en este equipo y qué proceso lo abrió (Ctrl+1)	What listens on this computer and which process opened it (Ctrl+1)	Ce qui écoute sur cet ordinateur et quel processus l’a ouvert (Ctrl+1)
+Local	Local	Local
+Los navegadores suelen arreglarlo solos, pero Java y otros clientes fallan con «unable to find valid certification path».	Browsers usually fix it themselves, but Java and other clients fail with «unable to find valid certification path».	Les navigateurs le corrigent souvent seuls, mais Java et d’autres clients échouent avec « unable to find valid certification path ».
+Memoria	Memory	Mémoire
+Nada coincide con el filtro.	Nothing matches the filter.	Rien ne correspond au filtre.
+Ninguna conexión coincide.	No connection matches.	Aucune connexion ne correspond.
+No hay ruta hasta esa red desde este equipo (¿falta la VPN o no hay salida IPv6?).	There is no route to that network from this computer (VPN missing or no IPv6 access?).	Aucune route vers ce réseau depuis cet ordinateur (VPN manquant ou pas d’accès IPv6 ?).
+No se prueba TLS ni HTTP con este puerto (elige «TLS: sí» si el servicio lo usa).	TLS and HTTP are not checked on this port (choose «TLS: yes» if the service uses it).	TLS et HTTP ne sont pas testés sur ce port (choisissez « TLS : oui » si le service l’utilise).
+No se pudo terminar el proceso {pid}: {e}	Could not end process {pid}: {e}	Impossible de terminer le processus {pid} : {e}
+No se sabe qué proceso escucha en el puerto {p}: es de otro usuario o del sistema. Abre faro como administrador para verlo.	It is not known which process listens on port {p}: it belongs to another user or the system. Open faro as administrator to see it.	On ne sait pas quel processus écoute sur le port {p} : il appartient à un autre utilisateur ou au système. Ouvrez faro en administrateur pour le voir.
+Ordenar por esta columna	Sort by this column	Trier par cette colonne
+PID	PID	PID
+PID {pid}	PID {pid}	PID {pid}
+Para	For	Pour
+Para pegarlo en un ticket o un chat	To paste it into a ticket or a chat	Pour le coller dans un ticket ou un chat
+Preguntar antes de terminar un proceso	Ask before ending a process	Demander avant de terminer un processus
+Probando…	Checking…	Test en cours…
+Probar	Check	Tester
+Probar 127.0.0.1:{n}	Check 127.0.0.1:{n}	Tester 127.0.0.1:{n}
+Probar 127.0.0.1:{p}	Check 127.0.0.1:{p}	Tester 127.0.0.1:{p}
+Probar conexión	Check connection	Tester la connexion
+Probar el puerto	Check the port	Tester le port
+Proceso	Process	Processus
+Proceso {pid} terminado	Process {pid} ended	Processus {pid} terminé
+Procesos	Processes	Processus
+Programa	Program	Programme
+Prueba de conexión a {t}\n	Connection check to {t}\n	Test de connexion vers {t}\n
+Puerto	Port	Port
+Puerto copiado	Port copied	Port copié
+Puertos	Ports	Ports
+Puertos y conexiones	Ports and connections	Ports et connexions
+Puertos {n}	Ports {n}	Ports {n}
+Puertos, procesos y pruebas de conexión	Ports, processes and connection checks	Ports, processus et tests de connexion
+Redirige a: {v}	Redirects to: {v}	Redirige vers : {v}
+Remoto	Remote	Distant
+Según el esquema (https://…) o el puerto (443, 8443, 636…)	By the scheme (https://…) or the port (443, 8443, 636…)	Selon le schéma (https://…) ou le port (443, 8443, 636…)
+Servicio	Service	Service
+Servicio habitual	Usual service	Service habituel
+Servidor: {v}	Server: {v}	Serveur : {v}
+Sin permisos de administrador no se sabe qué proceso los abrió. Abre faro como administrador para verlos.	Without administrator rights it is not known which process opened them. Open faro as administrator to see them.	Sans droits d’administrateur, on ne sait pas quel processus les a ouverts. Ouvrez faro en administrateur pour les voir.
+Sin puerto: se prueba el {p}	No port: checking {p}	Pas de port : test du {p}
+Solo este equipo	This computer only	Cet ordinateur seulement
+TCP: {a} acepta conexiones	TCP: {a} accepts connections	TCP : {a} accepte les connexions
+TCP: {a} {w}	TCP: {a} {w}	TCP : {a} {w}
+TLS: auto	TLS: auto	TLS : auto
+TLS: el nombre no sirve para TLS	TLS: the name cannot be used for TLS	TLS : ce nom n’est pas utilisable pour TLS
+TLS: falló el saludo	TLS: the handshake failed	TLS : la négociation a échoué
+TLS: no	TLS: no	TLS : non
+TLS: sí	TLS: yes	TLS : oui
+TLS: {v}	TLS: {v}	TLS : {v}
+Terminar	End	Terminer
+Terminar el proceso elegido	End the selected process	Terminer le processus choisi
+Terminar el proceso…	End the process…	Terminer le processus…
+Toda la red	Whole network	Tout le réseau
+Todo bien: el servidor es alcanzable.	All good: the server is reachable.	Tout va bien : le serveur est joignable.
+Un cortafuegos descarta los paquetes, el equipo está apagado o no hay ruta hasta él (¿falta la VPN?).	A firewall drops the packets, the host is off or there is no route to it (VPN missing?).	Un pare-feu rejette les paquets, la machine est éteinte ou il n’y a pas de route (VPN manquant ?).
+Usuario	User	Utilisateur
+Volver a leer puertos y procesos (F5)	Read ports and processes again (F5)	Relire les ports et les processus (F5)
+aún no es válido (¿la hora del equipo está mal?)	is not valid yet (is the computer clock wrong?)	n’est pas encore valide (l’heure de l’ordinateur est-elle fausse ?)
+cerrándose (TIME_WAIT)	closing (TIME_WAIT)	en fermeture (TIME_WAIT)
+conectada	connected	connectée
+conexión no permitida	connection not allowed	connexion non autorisée
+el proceso ya no existe	the process no longer exists	le processus n’existe plus
+el sistema no lo permitió (¿es de otro usuario o del sistema?)	the system did not allow it (does it belong to another user or the system?)	le système ne l’a pas permis (appartient-il à un autre utilisateur ou au système ?)
+escribe un host o una URL	type a host or a URL	saisissez un hôte ou une URL
+escuchando	listening	en écoute
+esperando cierre (CLOSE_WAIT)	waiting to close (CLOSE_WAIT)	en attente de fermeture (CLOSE_WAIT)
+está revocado	is revoked	est révoqué
+está vencido	is expired	est expiré
+falló	failed	a échoué
+hace {n} días	{n} days ago	il y a {n} jours
+hace {n} h	{n} h ago	il y a {n} h
+hace {n} min	{n} min ago	il y a {n} min
+hace {n} s	{n} s ago	il y a {n} s
+lo firmó una autoridad que el sistema no conoce (CA interna o falta un intermedio)	it was signed by an authority the system does not know (internal CA or missing intermediate)	il a été signé par une autorité inconnue du système (AC interne ou intermédiaire manquant)
+no es alcanzable	is not reachable	n’est pas joignable
+no es para este nombre	is not for this name	n’est pas pour ce nom
+no responde en {s} s	does not answer within {s} s	ne répond pas en {s} s
+no se pudo ejecutar lsof: {e}	could not run lsof: {e}	impossible d’exécuter lsof : {e}
+no se pudo ejecutar netstat: {e}	could not run netstat: {e}	impossible d’exécuter netstat : {e}
+no se pudo leer /proc/net	could not read /proc/net	impossible de lire /proc/net
+otro estado	other state	autre état
+rechaza la conexión	refuses the connection	refuse la connexion
+{e}\nPuede que el servicio no use TLS en este puerto (elige «TLS: no»), que solo acepte versiones antiguas (TLS 1.0/1.1) o que pida certificado de cliente.	{e}\nThe service may not use TLS on this port (choose «TLS: no»), may only accept old versions (TLS 1.0/1.1) or may require a client certificate.	{e}\nLe service n’utilise peut-être pas TLS sur ce port (choisissez « TLS : non »), n’accepte que d’anciennes versions (TLS 1.0/1.1) ou exige un certificat client.
+{e}\nRevisa que el nombre esté bien escrito. Si es un nombre interno, puede que necesites la VPN o el DNS de la empresa.	{e}\nCheck that the name is spelled correctly. If it is an internal name, you may need the VPN or the company DNS.	{e}\nVérifiez l’orthographe du nom. Si c’est un nom interne, il vous faut peut-être le VPN ou le DNS de l’entreprise.
+{e}\nSi es una CA interna, hay que añadirla a los certificados de confianza; para Java, con keyutil («De un servidor…»).	{e}\nIf it is an internal CA, add it to the trusted certificates; for Java, with keyutil («From a server…»).	{e}\nSi c’est une AC interne, ajoutez-la aux certificats de confiance ; pour Java, avec keyutil (« D’un serveur… »).
+{h} es una dirección IP: no hace falta DNS	{h} is an IP address: no DNS needed	{h} est une adresse IP : pas besoin de DNS
+{n} (PID {pid}) se cerrará y dejará libres sus puertos. Si tenía trabajo sin guardar, se perderá.	{n} (PID {pid}) will close and release its ports. Any unsaved work will be lost.	{n} (PID {pid}) se fermera et libérera ses ports. Le travail non enregistré sera perdu.
+{n} puertos de otros usuarios o del sistema	{n} ports of other users or the system	{n} ports d’autres utilisateurs ou du système
+¿Forzar el cierre?	Force quit?	Forcer la fermeture ?
+¿Llego a ese servidor?	Can I reach that server?	Puis-je joindre ce serveur ?
+¿Llego a un servidor? DNS, TCP, TLS y HTTP paso a paso (Ctrl+3)	Can I reach a server? DNS, TCP, TLS and HTTP step by step (Ctrl+3)	Puis-je joindre un serveur ? DNS, TCP, TLS et HTTP pas à pas (Ctrl+3)
+¿Terminar el proceso?	End the process?	Terminer le processus ?
+DNS: {h} → 1 dirección	DNS: {h} → 1 address	DNS : {h} → 1 adresse

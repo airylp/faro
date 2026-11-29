@@ -1,0 +1,22 @@
+[package]
+name = "faro"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.37", features = ["persistence", "glow"] }
+# Fuentes de iconos/emojis incluidas (en egui 0.37 ya no van por defecto).
+egui = { version = "0.37", default-features = false, features = ["monochrome_emoji_fonts"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.2"
+x509-parser = "0.18"
+sha2 = "0.10"
+base64 = "0.22"
+sysinfo = { version = "0.40.4", default-features = false, features = ["system", "user"] }
+rustls-native-certs = "0.8.5"
+
+# Ícono y datos de versión del .exe (solo al compilar en Windows): ver build.rs.
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1", default-features = false }
