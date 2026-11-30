@@ -4,6 +4,7 @@
 #[macro_use]
 mod i18n;
 mod app;
+mod descarga;
 mod estilo;
 mod icon;
 mod icons;
