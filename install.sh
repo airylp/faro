@@ -158,6 +158,8 @@ colocar_app() {
     rm -rf "$destino/Faro.app"
     mv "$src" "$destino/Faro.app"
     rm -rf "$destino/Keytutil.app"  # nombre anterior a la 0.1.4
+    # Fecha nueva: Finder, el Dock y Launchpad vuelven a leer el ícono (si no, a ratos muestran el de la caché o uno genérico).
+    touch "$destino/Faro.app" "$destino/Faro.app/Contents/Info.plist" 2>/dev/null || true
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$destino/Faro.app" 2>/dev/null || true
     ruta="$destino/Faro.app"
     if [ "$abierta" = 1 ]; then open "$ruta" || true; fi

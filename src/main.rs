@@ -43,13 +43,13 @@ fn main() -> eframe::Result {
     // En modo captura (pruebas) la ventana no se activa: no roba el teclado.
     let testing = std::env::var_os("FARO_SCREENSHOT").is_some();
     let options = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default()
+        viewport: icon::con_icono(eframe::egui::ViewportBuilder::default()
             .with_active(!testing)
             .with_title("faro")
             .with_app_id("faro")
             .with_inner_size([1180.0, std::env::var("FARO_ALTO").ok().and_then(|h| h.parse().ok()).unwrap_or(740.0)])
             .with_min_inner_size([820.0, 460.0])
-            .with_icon(std::sync::Arc::new(icon::app_icon())),
+            ),
         persist_window: !testing,
         ..Default::default()
     };
